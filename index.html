@@ -1,0 +1,903 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0c0d10">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Training">
+<title>Trainingsplan – 12-Wochen-Tracker</title>
+<style>
+/* ============================================================
+   THEME / TOKENS  – Premium Dark Fitness Look
+   ============================================================ */
+:root{
+  --bg:#0c0d10;            /* app background          */
+  --bg-2:#141519;          /* slightly lighter        */
+  --card:#181a20;          /* card background         */
+  --card-2:#1f222a;        /* nested / inputs         */
+  --line:#2a2e38;          /* borders                 */
+  --txt:#f3f5f9;           /* primary text            */
+  --txt-2:#a7adba;         /* secondary text          */
+  --txt-3:#6f7585;         /* muted                   */
+  --accent:#ff5a36;        /* punchy orange accent    */
+  --accent-2:#ff8a36;      /* gradient partner        */
+  --accent-soft:rgba(255,90,54,.14);
+  --green:#34d399;
+  --green-soft:rgba(52,211,153,.15);
+  --blue:#5b9dff;
+  --amber:#fbbf24;
+  --radius:18px;
+  --radius-sm:12px;
+  --shadow:0 8px 30px rgba(0,0,0,.45);
+  --sp:16px;
+  --header-h:118px;
+  --font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,"Apple Color Emoji","Segoe UI Emoji",sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{margin:0;padding:0;}
+body{
+  background:var(--bg);
+  color:var(--txt);
+  font-family:var(--font);
+  font-size:16px;
+  line-height:1.45;
+  padding-bottom:120px;
+  overscroll-behavior-y:none;
+}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit;}
+input,select{font-family:inherit;}
+a{color:var(--blue);}
+
+/* ============================================================
+   STICKY HEADER + NAV
+   ============================================================ */
+.app-header{
+  position:sticky;top:0;z-index:50;
+  background:linear-gradient(180deg,rgba(12,13,16,.98),rgba(12,13,16,.92));
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--line);
+  padding:max(10px,env(safe-area-inset-top)) 12px 10px;
+}
+.header-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;}
+.brand{display:flex;align-items:center;gap:9px;font-weight:800;letter-spacing:.3px;font-size:17px;}
+.brand .logo{
+  width:30px;height:30px;border-radius:9px;flex:none;
+  background:linear-gradient(135deg,var(--accent),var(--accent-2));
+  display:flex;align-items:center;justify-content:center;font-size:16px;
+  box-shadow:0 4px 14px rgba(255,90,54,.4);
+}
+.icon-btn{
+  width:42px;height:42px;border-radius:12px;background:var(--card);
+  border:1px solid var(--line);display:flex;align-items:center;justify-content:center;
+  font-size:19px;color:var(--txt);transition:.15s;
+}
+.icon-btn:active{transform:scale(.92);background:var(--card-2);}
+
+/* week selector row */
+.week-row{display:flex;align-items:center;gap:8px;margin-bottom:9px;}
+.week-row select{
+  flex:1;min-width:0;height:46px;border-radius:12px;background:var(--card);
+  border:1px solid var(--line);color:var(--txt);font-size:15px;font-weight:600;
+  padding:0 12px;appearance:none;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23a7adba' stroke-width='2.5'><polyline points='6 9 12 15 18 9'/></svg>");
+  background-repeat:no-repeat;background-position:right 12px center;
+}
+.week-step{width:46px;height:46px;flex:none;border-radius:12px;background:var(--card);border:1px solid var(--line);font-size:22px;font-weight:700;display:flex;align-items:center;justify-content:center;color:var(--txt);}
+.week-step:active{background:var(--accent-soft);}
+.block-badge{
+  display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700;
+  padding:3px 9px;border-radius:999px;text-transform:uppercase;letter-spacing:.6px;white-space:nowrap;
+}
+.badge-found{background:rgba(91,157,255,.16);color:#9cc4ff;}
+.badge-growth{background:rgba(52,211,153,.16);color:#6ee7b7;}
+.badge-deload{background:rgba(251,191,36,.16);color:#fcd34d;}
+
+/* day tabs */
+.day-tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px;}
+.day-tabs::-webkit-scrollbar{display:none;}
+.day-tab{
+  flex:1 0 auto;min-width:62px;text-align:center;padding:9px 6px;border-radius:11px;
+  background:var(--card);border:1px solid var(--line);font-size:13px;font-weight:700;color:var(--txt-2);
+  transition:.15s;position:relative;
+}
+.day-tab.active{background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#fff;border-color:transparent;box-shadow:0 4px 14px rgba(255,90,54,.35);}
+.day-tab .dot{position:absolute;top:5px;right:7px;width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 0 2px var(--card);}
+.day-tab.active .dot{box-shadow:0 0 0 2px var(--accent);}
+
+/* ============================================================
+   MAIN CONTENT
+   ============================================================ */
+main{padding:14px 12px 0;max-width:760px;margin:0 auto;}
+.session-head{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin:4px 2px 14px;}
+.session-head h1{font-size:25px;font-weight:800;margin:0;letter-spacing:-.4px;}
+.session-head .sub{color:var(--txt-2);font-size:13px;margin-top:2px;}
+.session-progress{font-size:12px;color:var(--txt-2);text-align:right;white-space:nowrap;}
+.session-progress b{color:var(--txt);font-size:20px;font-weight:800;}
+
+.deload-note{
+  background:rgba(251,191,36,.10);border:1px solid rgba(251,191,36,.3);color:#fcd34d;
+  border-radius:var(--radius-sm);padding:10px 13px;font-size:13px;margin-bottom:14px;display:flex;gap:9px;align-items:flex-start;
+}
+.rest-days{color:var(--txt-3);font-size:12px;text-align:center;margin:2px 0 16px;}
+
+/* exercise card */
+.ex-card{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  margin-bottom:14px;overflow:hidden;box-shadow:var(--shadow);
+}
+.ex-card.done-card{border-color:rgba(52,211,153,.4);}
+.ex-top{display:flex;gap:12px;padding:15px 15px 12px;align-items:flex-start;}
+.ex-num{
+  width:30px;height:30px;flex:none;border-radius:9px;background:var(--accent-soft);color:var(--accent);
+  font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center;margin-top:1px;
+}
+.ex-card.done-card .ex-num{background:var(--green-soft);color:var(--green);}
+.ex-titlewrap{flex:1;min-width:0;}
+.ex-name{font-size:17px;font-weight:800;letter-spacing:-.2px;line-height:1.25;}
+.ex-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;}
+.tag{font-size:11.5px;font-weight:600;padding:4px 8px;border-radius:8px;background:var(--card-2);color:var(--txt-2);display:inline-flex;align-items:center;gap:4px;}
+.tag b{color:var(--txt);font-weight:800;}
+.tag.rpe{background:rgba(255,90,54,.12);color:#ffb39e;}
+.tag.rpe b{color:#ffd0c4;}
+
+.ex-actions{display:flex;gap:8px;padding:0 15px 13px;flex-wrap:wrap;}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  padding:10px 14px;border-radius:11px;font-size:13.5px;font-weight:700;
+  background:var(--card-2);border:1px solid var(--line);color:var(--txt);transition:.15s;
+}
+.btn:active{transform:scale(.96);}
+.btn.video{background:rgba(255,0,0,.10);border-color:rgba(255,60,60,.3);color:#ff8b8b;}
+.btn.ghost{color:var(--txt-2);}
+.btn.flex{flex:1;}
+
+/* collapsible technique */
+.collapse{padding:0 15px;}
+.collapse-body{
+  max-height:0;overflow:hidden;transition:max-height .28s ease;
+}
+.collapse-body.open{max-height:600px;}
+.tech{
+  background:var(--card-2);border-radius:var(--radius-sm);padding:12px 14px;margin-bottom:13px;
+  font-size:13.5px;color:var(--txt-2);line-height:1.55;border-left:3px solid var(--accent);
+}
+.tech .label{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.7px;color:var(--accent);font-weight:800;margin-bottom:5px;}
+
+/* substitutions */
+.subs{margin-bottom:13px;}
+.subs .label{font-size:11px;text-transform:uppercase;letter-spacing:.7px;color:var(--txt-3);font-weight:800;margin-bottom:8px;display:block;}
+.sub-row{display:flex;align-items:center;gap:10px;background:var(--card-2);border-radius:11px;padding:10px 12px;margin-bottom:8px;}
+.sub-row .sname{flex:1;font-size:13.5px;font-weight:600;color:var(--txt);}
+.sub-row .salt{font-size:10.5px;color:var(--txt-3);font-weight:700;background:var(--card);padding:2px 7px;border-radius:6px;flex:none;}
+.sub-row .svid{font-size:12px;font-weight:700;color:#ff8b8b;background:rgba(255,0,0,.10);padding:7px 11px;border-radius:9px;border:1px solid rgba(255,60,60,.25);white-space:nowrap;}
+
+/* sets table */
+.sets{padding:0 15px 4px;}
+.sets .label{font-size:11px;text-transform:uppercase;letter-spacing:.7px;color:var(--txt-3);font-weight:800;margin-bottom:9px;display:block;}
+.lastdata{
+  display:flex;align-items:center;gap:7px;font-size:12px;color:var(--txt-2);
+  background:rgba(91,157,255,.08);border:1px solid rgba(91,157,255,.2);border-radius:10px;
+  padding:8px 11px;margin-bottom:11px;
+}
+.lastdata b{color:#bcd6ff;font-weight:700;}
+.set-grid-head,.set-row{
+  display:grid;grid-template-columns:42px 1fr 1fr 44px;gap:8px;align-items:center;
+}
+.set-grid-head{font-size:10.5px;text-transform:uppercase;letter-spacing:.5px;color:var(--txt-3);font-weight:700;margin-bottom:6px;padding:0 2px;}
+.set-grid-head span:nth-child(2),.set-grid-head span:nth-child(3){text-align:left;}
+.set-row{margin-bottom:8px;}
+.set-tag{
+  width:42px;height:46px;border-radius:11px;display:flex;align-items:center;justify-content:center;
+  font-size:12px;font-weight:800;background:var(--card-2);color:var(--txt-2);flex-direction:column;line-height:1.05;
+}
+.set-tag small{font-size:8.5px;font-weight:700;color:var(--txt-3);text-transform:uppercase;}
+.set-input{
+  height:46px;width:100%;border-radius:11px;background:var(--card-2);border:1px solid var(--line);
+  color:var(--txt);font-size:16px;font-weight:700;text-align:center;padding:0 4px;transition:.15s;
+}
+.set-input:focus{outline:none;border-color:var(--accent);background:var(--bg-2);}
+.set-input::placeholder{color:var(--txt-3);font-weight:500;}
+.set-check{
+  width:44px;height:46px;border-radius:11px;background:var(--card-2);border:1px solid var(--line);
+  display:flex;align-items:center;justify-content:center;font-size:18px;color:var(--txt-3);transition:.15s;
+}
+.set-check.done{background:var(--green);border-color:var(--green);color:#04140d;box-shadow:0 4px 12px rgba(52,211,153,.4);}
+.set-row.done .set-input{border-color:rgba(52,211,153,.35);}
+
+.ex-footer{padding:6px 15px 16px;}
+.rest-timer-btn{
+  width:100%;display:flex;align-items:center;justify-content:center;gap:8px;
+  padding:12px;border-radius:12px;background:rgba(91,157,255,.10);border:1px solid rgba(91,157,255,.28);
+  color:#9cc4ff;font-weight:700;font-size:13.5px;
+}
+.rest-timer-btn:active{transform:scale(.97);}
+
+/* ============================================================
+   REST TIMER (sticky bottom)
+   ============================================================ */
+.timer-bar{
+  position:fixed;left:0;right:0;bottom:0;z-index:60;
+  transform:translateY(120%);transition:transform .3s cubic-bezier(.2,.8,.2,1);
+  padding:0 12px max(12px,env(safe-area-inset-bottom));
+}
+.timer-bar.show{transform:translateY(0);}
+.timer-inner{
+  max-width:760px;margin:0 auto;background:var(--card);border:1px solid var(--line);
+  border-radius:18px;box-shadow:0 -8px 40px rgba(0,0,0,.6);padding:14px;
+  display:flex;align-items:center;gap:14px;
+}
+.timer-bar.ring .timer-inner{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft),0 -8px 40px rgba(0,0,0,.6);animation:flash 1s ease infinite;}
+@keyframes flash{0%,100%{background:var(--card);}50%{background:rgba(255,90,54,.12);}}
+.timer-circle{position:relative;width:62px;height:62px;flex:none;}
+.timer-circle svg{transform:rotate(-90deg);}
+.timer-circle .tnum{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:800;}
+.timer-meta{flex:1;min-width:0;}
+.timer-meta .tlabel{font-size:11px;text-transform:uppercase;letter-spacing:.6px;color:var(--txt-3);font-weight:700;}
+.timer-meta .tex{font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.timer-ctrls{display:flex;gap:7px;}
+.tbtn{width:44px;height:44px;border-radius:12px;background:var(--card-2);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:800;}
+.tbtn.primary{background:var(--accent);color:#fff;border-color:transparent;}
+.tbtn:active{transform:scale(.92);}
+
+/* ============================================================
+   MODALS / SHEETS
+   ============================================================ */
+.overlay{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.6);backdrop-filter:blur(3px);display:none;}
+.overlay.show{display:block;}
+.sheet{
+  position:fixed;left:0;right:0;bottom:0;z-index:90;max-height:88vh;overflow-y:auto;
+  background:var(--bg-2);border-radius:22px 22px 0 0;border-top:1px solid var(--line);
+  transform:translateY(100%);transition:transform .32s cubic-bezier(.2,.8,.2,1);
+  padding:8px 16px max(20px,env(safe-area-inset-bottom));
+}
+.sheet.show{transform:translateY(0);}
+.sheet-handle{width:42px;height:5px;border-radius:3px;background:var(--line);margin:8px auto 14px;}
+.sheet h2{font-size:20px;font-weight:800;margin:0 0 4px;}
+.sheet h3{font-size:14px;font-weight:800;color:var(--accent);margin:20px 0 8px;text-transform:uppercase;letter-spacing:.5px;}
+.sheet p{font-size:14px;color:var(--txt-2);line-height:1.6;}
+.ref-item{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 13px;margin-bottom:8px;}
+.ref-item .rt{font-weight:700;font-size:13.5px;}
+.ref-item .rd{font-size:12.5px;color:var(--txt-2);margin-top:3px;}
+.ref-item .rt2{color:var(--accent);font-weight:800;}
+.note-list{margin:0;padding-left:18px;}
+.note-list li{font-size:13.5px;color:var(--txt-2);line-height:1.6;margin-bottom:9px;}
+
+.settings-row{display:flex;align-items:center;justify-content:space-between;padding:14px 0;border-bottom:1px solid var(--line);}
+.settings-row .sl{font-weight:600;font-size:15px;}
+.settings-row .sd{font-size:12px;color:var(--txt-3);margin-top:2px;}
+.toggle{width:56px;height:32px;border-radius:999px;background:var(--card-2);border:1px solid var(--line);position:relative;transition:.2s;flex:none;}
+.toggle.on{background:var(--accent);border-color:transparent;}
+.toggle .knob{position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:.2s;}
+.toggle.on .knob{left:27px;}
+.unit-pill{display:inline-flex;background:var(--card-2);border:1px solid var(--line);border-radius:11px;overflow:hidden;}
+.unit-pill button{padding:9px 16px;font-size:14px;font-weight:700;color:var(--txt-2);}
+.unit-pill button.active{background:var(--accent);color:#fff;}
+.danger-btn{width:100%;padding:13px;border-radius:12px;background:rgba(244,63,94,.12);border:1px solid rgba(244,63,94,.35);color:#fb7185;font-weight:700;font-size:14px;margin-top:8px;}
+.export-btn{width:100%;padding:13px;border-radius:12px;background:var(--card);border:1px solid var(--line);color:var(--txt);font-weight:700;font-size:14px;margin-top:10px;}
+
+/* progress / history */
+.hist-day{margin-bottom:22px;}
+.hist-day .hd-title{font-weight:800;font-size:15px;margin-bottom:10px;display:flex;align-items:center;gap:8px;}
+.spark-row{margin-bottom:16px;}
+.spark-row .sr-name{font-size:13px;font-weight:700;margin-bottom:5px;display:flex;justify-content:space-between;gap:8px;}
+.spark-row .sr-name span{color:var(--txt-3);font-weight:600;font-size:11.5px;}
+.bars{display:flex;align-items:flex-end;gap:3px;height:54px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px;}
+.bar{flex:1;background:linear-gradient(180deg,var(--accent-2),var(--accent));border-radius:3px 3px 2px 2px;min-height:2px;position:relative;transition:height .3s;}
+.bar.empty{background:var(--card-2);}
+.bar .bweek{position:absolute;bottom:-15px;left:0;right:0;text-align:center;font-size:8px;color:var(--txt-3);}
+.week-summary-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px;}
+.ws-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;}
+.ws-card .wsv{font-size:26px;font-weight:800;letter-spacing:-1px;}
+.ws-card .wsl{font-size:12px;color:var(--txt-2);margin-top:2px;}
+.ws-card .wsv.acc{color:var(--accent);}
+.ws-card .wsv.grn{color:var(--green);}
+.empty-state{text-align:center;color:var(--txt-3);font-size:14px;padding:40px 20px;}
+
+.toast{
+  position:fixed;left:50%;bottom:140px;transform:translateX(-50%) translateY(20px);
+  background:var(--card);border:1px solid var(--line);color:var(--txt);padding:11px 18px;border-radius:12px;
+  font-size:13.5px;font-weight:600;box-shadow:var(--shadow);z-index:100;opacity:0;pointer-events:none;transition:.25s;
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+.hidden{display:none!important;}
+.ex-thumb{position:relative;display:block;width:100%;height:152px;border:0;padding:0;margin:0 0 14px;border-radius:14px;overflow:hidden;background:#17171c;cursor:pointer;}
+.ex-thumb img{width:100%;height:100%;object-fit:cover;display:block;}
+.ex-thumb .tp{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:54px;height:54px;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.5);color:#fff;border-radius:50%;font-size:20px;padding-left:3px;box-shadow:0 4px 18px rgba(0,0,0,.45);}
+.ex-thumb::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 55%,rgba(0,0,0,.35));pointer-events:none;}
+.ex-thumb:active{filter:brightness(.9);}
+</style>
+</head>
+<body>
+
+<!-- ====================== HEADER ====================== -->
+<header class="app-header">
+  <div class="header-top">
+    <div class="brand"><span class="logo">💪</span><span>Trainingsplan</span></div>
+    <div style="display:flex;gap:8px;">
+      <button class="icon-btn" id="btnProgress" title="Fortschritt" aria-label="Fortschritt">📊</button>
+      <button class="icon-btn" id="btnRef" title="Warm-up &amp; RPE" aria-label="Referenz">📖</button>
+      <button class="icon-btn" id="btnSettings" title="Einstellungen" aria-label="Einstellungen">⚙️</button>
+    </div>
+  </div>
+
+  <div class="week-row">
+    <button class="week-step" id="weekPrev" aria-label="Woche zurück">‹</button>
+    <select id="weekSelect" aria-label="Woche wählen"></select>
+    <button class="week-step" id="weekNext" aria-label="Woche vor">›</button>
+  </div>
+
+  <div class="day-tabs" id="dayTabs"></div>
+</header>
+
+<!-- ====================== MAIN ====================== -->
+<main id="main"></main>
+
+<!-- ====================== REST TIMER ====================== -->
+<div class="timer-bar" id="timerBar">
+  <div class="timer-inner">
+    <div class="timer-circle">
+      <svg width="62" height="62" viewBox="0 0 62 62">
+        <circle cx="31" cy="31" r="27" fill="none" stroke="#2a2e38" stroke-width="6"/>
+        <circle id="timerArc" cx="31" cy="31" r="27" fill="none" stroke="#ff5a36" stroke-width="6" stroke-linecap="round" stroke-dasharray="169.6" stroke-dashoffset="0"/>
+      </svg>
+      <div class="tnum" id="timerNum">0:00</div>
+    </div>
+    <div class="timer-meta">
+      <div class="tlabel">Pause</div>
+      <div class="tex" id="timerEx">–</div>
+    </div>
+    <div class="timer-ctrls">
+      <button class="tbtn" id="timerMinus" title="-15s">−15</button>
+      <button class="tbtn primary" id="timerToggle" title="Start/Pause">⏸</button>
+      <button class="tbtn" id="timerClose" title="Schließen">✕</button>
+    </div>
+  </div>
+</div>
+
+<!-- ====================== SHEETS ====================== -->
+<div class="overlay" id="overlay"></div>
+
+<div class="sheet" id="sheetRef">
+  <div class="sheet-handle"></div>
+  <h2>Warm-up &amp; RPE</h2>
+  <div id="refContent"></div>
+</div>
+
+<div class="sheet" id="sheetProgress">
+  <div class="sheet-handle"></div>
+  <h2>Fortschritt</h2>
+  <div id="progressContent"></div>
+</div>
+
+<div class="sheet" id="sheetSettings">
+  <div class="sheet-handle"></div>
+  <h2>Einstellungen</h2>
+  <div id="settingsContent"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============================================================
+   EMBEDDED DATA  (merged from program.json + clean names + weekly + methodology)
+   ============================================================ */
+const DATA = {"blocks": {"1": {"name": "Foundation Block", "weeks": [1, 2, 3, 4, 5]}, "2": {"name": "Growth Block", "weeks": [6, 7, 8, 9, 10, 11, 12]}}, "dayOrder": ["Upper", "Lower", "Pull", "Push", "Legs"], "deloadWeeks": [1, 6], "days": {"1": {"Upper": [{"name": "45° Incline Barbell Press", "technique": "1 second pause at the bottom of each rep while maintaining tension on the pecs.", "video": "https://youtu.be/vqQ9ok0dEgk", "reps": "6-8", "rest": "3-5min", "warmup_sets": "2-3", "subs": [{"name": "45° Incline DB Press", "video": "https://www.youtube.com/watch?v=p2t9daxLpB8"}, {"name": "45° Incline Machine Press", "video": "https://youtu.be/b8fYnZ-usP0"}]}, {"name": "Cable Crossover Ladder", "technique": "Do one set with low cable position, one set with medium-height cable position, and one height with a high cable position. If you only have one or two sets, choose the one or two cable positions you prefer.", "video": "https://youtu.be/0TP9kVcWGic?si=5lWdSFfUA27mop9-", "reps": "8-10", "rest": "1-2min", "warmup_sets": "1-2", "subs": [{"name": "Pec Deck", "video": "https://youtu.be/CI88L1VNvEs?si=UjPZ3Ep5QaYBM5rC"}, {"name": "Bottom-Half DB Flye", "video": "https://youtu.be/qJzc-iHKGdg?si=GGd61Dr4uoDUI9b6"}]}, {"name": "Wide-Grip Pull-Up", "technique": "1.5x shoulder width overhand grip. Slow 2-3 second negative. Feel your lats pulling apart on the way down.", "video": "https://youtu.be/yGnp0HU8BnA?si=g9lS7YfxwnBQ5gbR", "reps": "8-10", "rest": "2-3min", "warmup_sets": "1-2", "subs": [{"name": "Wide-Grip Lat Pulldown", "video": "https://youtu.be/IYXRrYXfVLc?si=8eUNzIQ9o7Y-XpSp"}, {"name": "Dual-Handle Lat Pulldown", "video": "https://youtu.be/NwQ5Ch5t5Vk?si=JHztlva6LI2NPBDC"}]}, {"name": "High-Cable Lateral Raise", "technique": "Focus on squeezing your lateral delt to move the weight.", "video": "https://youtu.be/MnMux3Wc0Ac?si=diOk1ZKwTwTa4Sx0", "reps": "8-10", "rest": "1-2min", "warmup_sets": "1-2", "subs": [{"name": "High-Cable Cuffed Lateral Raise", "video": "https://youtu.be/8m2jNHBP580?si=a4KGz2Dm0gRioyBG"}, {"name": "Lean-In DB Lateral Raise", "video": "https://www.youtube.com/watch?v=BmYuAG2j2co"}]}, {"name": "Pendlay Deficit Row", "technique": "Stand on a bumper plate. Focus on getting a big stretch and touch your stomach/chest on each rep!", "video": "https://youtu.be/MmuyHKYCLps?si=JK1d5szj5PIIbYYm", "reps": "6-8", "rest": "2-3min", "warmup_sets": "1-2", "subs": [{"name": "Smith Machine Row", "video": "https://youtu.be/Wmivm40AV3Q?si=pAcxmzGxP16bt5I5"}, {"name": "Single-Arm DB Row", "video": "https://youtu.be/roKtfQZbxzg?si=x0BVOCTXzrksYhHL"}]}, {"name": "Overhead Cable Triceps Extension (Bar)", "technique": "Optionally pause for 0.5-1 second in the stretched aspect of each rep.", "video": "https://youtu.be/9_I1PqZAjdA?si=hLmz2aLH05YfsUTF", "reps": "8-10", "rest": "1-2min", "warmup_sets": "1", "subs": [{"name": "Overhead Cable Triceps Extension (Rope)", "video": "https://youtu.be/GYoUoVNlbGc?si=mKlJH3mz_e7-RCu0"}, {"name": "DB Skull Crusher", "video": "https://youtu.be/fbLTzgTKOR8?si=z-O6SNR4HG4rd09j"}]}, {"name": "Bayesian Cable Curl", "technique": "If you have a left-right bicep size imbalance, do these 1 arm at a time, starting with the weaker arm. Take the weaker arm to the listed RPE, then match the reps with the other arm (stop once you've matched the reps, even if the RPE is lower). If you don't have a size imbalance, do these both arms at the same time.", "video": "https://youtu.be/CWH5J_7kzjM?si=FlPzreLDPHogRxve", "reps": "8-10", "rest": "1-2min", "warmup_sets": "1", "subs": [{"name": "Seated Incline DB Stretch Curl", "video": "https://youtu.be/jQ9rkfvAbIc?si=m1Q5OHGTNvhD6TZ9"}, {"name": "Bayesian High Cable Curl", "video": "https://youtu.be/Z0NIYS9nyoQ?si=PgrGaJLln2uZLfnY"}]}], "Lower": [{"name": "Lying Leg Curl", "technique": "Set the machine so that you get the biggest stretch possible at the bottom and prevent your butt from popping up as you curl.", "video": "https://youtu.be/sX4tGtcc62k?si=mparE5f2nb9KfXPl", "reps": "8-10", "rest": "1-2min", "warmup_sets": "2", "subs": [{"name": "Seated Leg Curl", "video": "https://youtu.be/yv0aAY7M1mk?si=Z1Cx7ih-vWTSTqq-"}, {"name": "Nordic Ham Curl", "video": "https://youtu.be/fzpYiRtzmFA?si=M3BGSywSskWqGRnE"}]}, {"name": "Smith Machine Squat", "technique": "Once you are under the bar, set up your feet as you would a normal squat and then bring them forward ~3-6 inches, causing you to lean back into the bar slightly for a more upright squat with more tension on the quads; if your heels raise at the bottom, bring your feet more forward, and if your feet slip or your lower back rounds at the bottom, bring your feet back a bit.", "video": "https://www.youtube.com/watch?v=J2D2J7RO_tA", "reps": "6-8", "rest": "3-5min", "warmup_sets": "2-4", "subs": [{"name": "DB Bulgarian Split Squat", "video": "https://youtu.be/htDXu61MPio?si=WNsXh0BmNMXONRHP"}, {"name": "High-Bar Back Squat", "video": "https://youtu.be/V-B_Y-OvOTQ?si=3cSY6hI1IDiedc8y"}]}, {"name": "Barbell RDL", "technique": "To keep tension on the hamstrings, stop about 75% of the way to full lockout on each rep (i.e. stay in the bottom 3/4 of the range of motion).", "video": "https://youtu.be/ggFtGGYobE4?si=4X2ATuVtPlv-ihy2", "reps": "6-8", "rest": "2-3min", "warmup_sets": "2-4", "subs": [{"name": "DB RDL", "video": "https://www.youtube.com/watch?v=VRwSgUoj7uI"}, {"name": "Snatch-Grip RDL", "video": "https://www.youtube.com/watch?v=b8fmEaXHapU"}]}, {"name": "Leg Extension", "technique": "Set the seat back as far as it will go while still feeling comfortable, grab the handles as hard as you can to pull your butt down into the seat, use a 2-3 second negative, and feel your quads pulling apart on the negative.", "video": "https://youtu.be/uFbNtqP966A?si=3mIG7OVH30gHjNhd", "reps": "8-10", "rest": "1-2min", "warmup_sets": "1-2", "subs": [{"name": "Reverse Nordic", "video": "https://youtu.be/D-kqUKEQZZ0?si=1i2hWkoG06CDuFmq"}, {"name": "Sissy Squat", "video": "https://youtu.be/eWAjlO4FWPQ?si=CaRzMpTB37IdGgpM"}]}, {"name": "Standing Calf Raise", "technique": "Take a 1-2 second pause at the bottom of each rep, and instead of just going up onto your toes, think about rolling your ankle back and forth on the balls of your feet.", "video": "https://youtu.be/6lR2JdxUh7w?si=Q_4oyceNkI-WarRg", "reps": "6-8", "rest": "1-2min", "warmup_sets": "1-2", "subs": [{"name": "Seated Calf Raise", "video": "https://youtu.be/6pfj0G7VKdM?si=bXJmuLkyC3E3PYHW"}, {"name": "Leg Press Calf Press", "video": "https://youtu.be/S6DTPNZ_-F4?si=y3rx6TaVEuUONiI2"}]}, {"name": "Cable Crunch", "technique": "Round your lower back as you crunch and maintain a mind-muscle connection with your 6-pack.", "video": "https://youtu.be/epBrpaGHMcg?si=FMV9IKBOvBkuUOZM", "reps": "8-10", "rest": "1-2min", "warmup_sets": "1", "subs": [{"name": "Decline Crunch", "video": "https://youtu.be/ZheUsKqU81M?si=r3a6FT_AqWp1nq6L"}, {"name": "Weighted Machine Crunch", "video": "https://youtu.be/K2yKEoazT3g?si=mLbXtOh8oUF8lcIs"}]}], "Pull": [{"name": "Neutral-Grip Lat Pulldown", "technique": "Do these pulldowns with the handle more out in front of you, more like a cross between a pullover and a pulldown, focusing on feeling your lats working more than the weight you're using.", "video": "https://youtu.be/lA4_1F9EAFU?si=5Bh19rDwBplX5QUz", "reps": "8-10", "rest": "2-3min", "warmup_sets": "2-3", "subs": [{"name": "Neutral-Grip Pull-Up", "video": "https://youtu.be/b0ypSz63UGo?si=dMxuJGtxkR4jnUbb"}, {"name": "Dual-Handle Lat Pulldown", "video": "https://youtu.be/NwQ5Ch5t5Vk?si=JHztlva6LI2NPBDC"}]}, {"name": "Chest-Supported Machine Row", "technique": "Flare elbows out at roughly 45° and squeeze your shoulder blades together hard at the top of each rep.", "video": "https://youtu.be/ijsSiWSzYw0?si=ADBJRkNSajLiVayN", "reps": "8-10", "rest": "2-3min", "warmup_sets": "2-3", "subs": [{"name": "Incline Chest-Supported DB Row", "video": "https://youtu.be/q8qlHwcuOtc?si=J-TyFYuv9rwi5VTy"}, {"name": "Chest-Supported T-Bar Row", "video": "https://youtu.be/okCWuhxJEvw?si=-Q9-BAJbFeebhfpF"}]}, {"name": "1-Arm 45° Cable Rear Delt Flye", "technique": "Pause for 1-2 seconds in the squeeze of each rep and contract the rear delts hard.", "video": "https://www.youtube.com/watch?v=6G5DmVaocGM", "reps": "10-12", "rest": "1-2min", "warmup_sets": "1-2", "subs": [{"name": "Rope Face Pull", "video": "https://youtu.be/GhrVM-jPIEA?si=_qGmAZLOCDUWVHy_"}, {"name": "Reverse Pec Deck", "video": "https://youtu.be/Y8fb_rtEU_4?si=nwaICiwwS3TatSq1"}]}, {"name": "Machine Shrug", "technique": "Take a brief pause at the top of the ROM and think about pulling your shoulders up to your ears.", "video": "https://youtu.be/ua0XuKwKQ9M?si=Y-kGNEq_riqAF2Tn", "reps": "10-12", "rest": "1-2min", "warmup_sets": "2-3", "subs": [{"name": "Cable Shrug-In", "video": "https://youtu.be/Hy6f1Lz_PiA?si=MTEbKv_uMCL6zvge"}, {"name": "DB Shrug", "video": "https://youtu.be/moFqLlptX7Q?si=vsQXeROXKVa3beB7"}]}, {"name": "EZ-Bar Cable Curl", "technique": "Set up the cable at the lowest position, maintain constant tension on the biceps, and use slow, controlled reps.", "video": "https://youtu.be/ck1zjNTnFew?si=EgggtiVFxulCoYXU", "reps": "10-12", "rest": "1-2min", "warmup_sets": "1", "subs": [{"name": "EZ-Bar Curl", "video": "https://youtu.be/WMrgn4GG7mI?si=0dUmQt-g_zOMm14G"}, {"name": "DB Curl", "video": "https://youtu.be/XxGCRSJmgwY?si=4ohHVIRqih3xCbD0"}]}, {"name": "Machine Preacher Curl", "technique": "Smooth, controlled reps with a mind-muscle connection on the biceps.", "video": "https://www.youtube.com/watch?v=R2iUnBxFtis", "reps": "12-15", "rest": "1-2min", "warmup_sets": "1", "subs": [{"name": "EZ-Bar Preacher Curl", "video": "https://youtu.be/Dn7qgf9iSH8?si=mCWsykyTRl0jYKA0"}, {"name": "DB Preacher Curl", "video": "https://youtu.be/WTkQLAethtg?si=FftNs9g0OeiVccy2"}]}], "Push": [{"name": "Barbell Bench Press", "technique": "Set up a comfortable arch, quick pause on the chest and explode up on each rep.", "video": "https://youtu.be/nQL5ieH39sw?si=RjZSWBZ3CGKg-pax", "reps": "8-10", "rest": "3-5min", "warmup_sets": "2-4", "subs": [{"name": "Machine Chest Press", "video": "https://youtu.be/zDecGJLyVm8?si=VF-70ajNWU4cDHEV"}, {"name": "DB Bench Press", "video": "https://youtu.be/zGXvPjlgVkk?si=sTJq1mF8qaCapYbx"}]}, {"name": "Machine Shoulder Press", "technique": "Ensure that your elbows break at least 90°. Mind-muscle connection with your delts. Smooth, controlled reps.", "video": "https://youtu.be/SCQVmN1gYsk?si=Enyh4L6ZDiCc6RyU", "reps": "8-10", "rest": "2-3min", "warmup_sets": "2-3", "subs": [{"name": "Cable Shoulder Press", "video": "https://youtu.be/OfjncdW_Vyc?si=kiSMQzlVHKNIQJ7J"}, {"name": "Seated DB Shoulder Press", "video": "https://youtu.be/B8PB5RPhTWQ?si=JQ8J3qbCDkUCGtt5"}]}, {"name": "Bottom-Half DB Flye", "technique": "All reps and sets are to be performed in the bottom half of the ROM. Focus on feeling a deep stretch in your pecs at the bottom of each rep.", "video": "https://youtu.be/qJzc-iHKGdg?si=GGd61Dr4uoDUI9b6", "reps": "10-12", "rest": "1-2min", "warmup_sets": "1-2", "subs": [{"name": "Bottom-Half Seated Cable Flye", "video": "https://youtu.be/tsJMV9Gxw-o?si=RBV8vCl6CNAx22eD"}, {"name": "Low-to-High Cable Crossover", "video": "https://youtu.be/1LhGmhVFe2Y?si=vTZPhYePzGkU4I-g"}]}, {"name": "High-Cable Lateral Raise", "technique": "Focus on squeezing your lateral delt to move the weight.", "video": "https://youtu.be/MnMux3Wc0Ac?si=diOk1ZKwTwTa4Sx0", "reps": "10-12", "rest": "1-2min", "warmup_sets": "1", "subs": [{"name": "High-Cable Cuffed Lateral Raise", "video": "https://youtu.be/8m2jNHBP580?si=a4KGz2Dm0gRioyBG"}, {"name": "Lean-In DB Lateral Raise", "video": "https://www.youtube.com/watch?v=BmYuAG2j2co"}]}, {"name": "Overhead Cable Triceps Extension (Bar)", "technique": "Optionally pause for 0.5-1 second in the stretched aspect of each rep.", "video": "https://youtu.be/9_I1PqZAjdA?si=hLmz2aLH05YfsUTF", "reps": "10-12", "rest": "1-2min", "warmup_sets": "1", "subs": [{"name": "Overhead Cable Triceps Extension (Rope)", "video": "https://youtu.be/GYoUoVNlbGc?si=mKlJH3mz_e7-RCu0"}, {"name": "DB Skull Crusher", "video": "https://youtu.be/fbLTzgTKOR8?si=z-O6SNR4HG4rd09j"}]}, {"name": "Cable Triceps Kickback", "technique": "There are two ways you can do this: upright or bent over. Choose the one that feels more comfortable for you. The main thing is that when you're in the full squeeze, your shoulder should be positioned back behind your torso.", "video": "https://youtu.be/oRxTKRtP8RE?si=S_C_5SZAal_SIFBq", "reps": "12-15", "rest": "1-2min", "warmup_sets": "1", "subs": [{"name": "DB Triceps Kickback", "video": "https://youtu.be/YdUUYFgpA7g?si=IiD6eODwVqDS3WlB"}, {"name": "Bench Dip", "video": "https://youtu.be/3CaIq8jZe18?si=ZWFiM0R-hqcvpiQj"}]}, {"name": "Lying Leg Raise", "technique": "Perform these slowly, focus on keeping your lower back against the ground throughout the set.", "video": "https://youtu.be/w86Ph4iQgBM?si=IihE5X5en99z1H82", "reps": "10-20", "rest": "1-2min", "warmup_sets": "1-2", "subs": [{"name": "Hanging Leg Raise", "video": "https://youtu.be/rGqwkinWqYI?si=-ygKr5ZOwrYdG0fX"}, {"name": "Modified Candlestick", "video": "https://youtu.be/-XVRl8KU7x0?si=o46w1tp8fNYfD-gU"}]}], "Legs": [{"name": "Leg Press", "technique": "Feet lower on the platform for more quad focus. Get as deep as you can without excessive back rounding. Control the negative and do a slight pause at the bottom of each rep.", "video": "https://youtu.be/1yKAQLVV_XI?si=G0wEZEbz8Kq9vFnF", "reps": "8-10", "rest": "2-3min", "warmup_sets": "2-4", "subs": [{"name": "Smith Machine Static Lunge", "video": "https://youtu.be/SEjKxJGg_C8?si=I_mi9RO4vFVVhFER"}, {"name": "DB Walking Lunge", "video": "https://youtu.be/BC_eDtrB-M4?si=lhut9GRQ9n9g82Mz"}]}, {"name": "Seated Leg Curl", "technique": "Lean forward over the machine to get a maximum stretch in your hamstrings.", "video": "https://youtu.be/yv0aAY7M1mk?si=Z1Cx7ih-vWTSTqq-", "reps": "10-12", "rest": "1-2min", "warmup_sets": "1-2", "subs": [{"name": "Lying Leg Curl", "video": "https://youtu.be/sX4tGtcc62k?si=mparE5f2nb9KfXPl"}, {"name": "Nordic Ham Curl", "video": "https://youtu.be/fzpYiRtzmFA?si=M3BGSywSskWqGRnE"}]}, {"name": "Walking Lunge", "technique": "Take medium strides. Minimize contribution from the back leg.", "video": "https://youtu.be/BC_eDtrB-M4?si=j6tHLEbqdJRbGeTW", "reps": "8-10", "rest": "2-3min", "warmup_sets": "2-3", "subs": [{"name": "DB Step-Up", "video": "https://youtu.be/3FNfi_PrP9Y?si=xHZ-SXqhL_0_tXBD"}, {"name": "Goblet Squat", "video": "https://youtu.be/S2agsLlUSII?si=ZbM6zqY3sC151i0A"}]}, {"name": "Machine Hip Abduction", "technique": "If possible, use pads to increase the range of motion on the machine. Lean forward and grab onto the machine rails to stretch the glutes further.", "video": "https://youtu.be/pozooPg6PBE?si=uVtC8JPKXvZKeVlE", "reps": "10-12", "rest": "1-2min", "warmup_sets": "1-2", "subs": [{"name": "Cable Hip Abduction", "video": "https://youtu.be/552L1K3Rb_Q?si=bwLZLzHR0AHulO9I"}, {"name": "Lateral Band Walk", "video": "https://youtu.be/sOYvvFPYdsU?si=QAdyWBV_5NAX2CtW"}]}, {"name": "Standing Calf Raise", "technique": "1-2 second pause at the bottom of each rep. Instead of just going up onto your toes, think about rolling your ankle back and forth on the balls of your feet.", "video": "https://youtu.be/6lR2JdxUh7w?si=Q_4oyceNkI-WarRg", "reps": "10-12", "rest": "1-2min", "warmup_sets": "1-2", "subs": [{"name": "Seated Calf Raise", "video": "https://youtu.be/6pfj0G7VKdM?si=bXJmuLkyC3E3PYHW"}, {"name": "Leg Press Calf Press", "video": "https://youtu.be/S6DTPNZ_-F4?si=y3rx6TaVEuUONiI2"}]}]}, "2": {"Upper": [{"name": "45° Incline DB Press", "technique": "Take a 1 second pause at the bottom of each rep while maintaining tension on the pecs.", "video": "https://www.youtube.com/watch?v=p2t9daxLpB8", "reps": "8-10", "rest": "3-5min", "warmup_sets": "2-3", "subs": [{"name": "45° Incline Barbell Press", "video": "https://youtu.be/vqQ9ok0dEgk"}, {"name": "45° Incline Machine Press", "video": "https://youtu.be/b8fYnZ-usP0"}]}, {"name": "Pec Deck", "technique": "Focus on bringing your elbows together, not your hands.", "video": "https://youtu.be/CI88L1VNvEs?si=UjPZ3Ep5QaYBM5rC", "reps": "10-12", "rest": "1-2min", "warmup_sets": "1-2", "subs": [{"name": "Cable Crossover Ladder", "video": "https://youtu.be/0TP9kVcWGic?si=5lWdSFfUA27mop9-"}, {"name": "Bottom-Half DB Flye", "video": "https://youtu.be/qJzc-iHKGdg?si=GGd61Dr4uoDUI9b6"}]}, {"name": "Dual-Handle Lat Pulldown", "technique": "Lean back by ~15° and drive your elbows down as you squeeze your shoulder blades together, so it feels like a mix of lats and mid-traps.", "video": "https://youtu.be/NwQ5Ch5t5Vk?si=JHztlva6LI2NPBDC", "reps": "10-12", "rest": "2-3min", "warmup_sets": "1-2", "subs": [{"name": "Wide-Grip Lat Pulldown", "video": "https://youtu.be/IYXRrYXfVLc?si=8eUNzIQ9o7Y-XpSp"}, {"name": "Wide-Grip Pull-Up", "video": "https://youtu.be/yGnp0HU8BnA?si=g9lS7YfxwnBQ5gbR"}]}, {"name": "High-Cable Lateral Raise", "technique": "Focus on squeezing your lateral delt to move the weight.", "video": "https://youtu.be/MnMux3Wc0Ac?si=diOk1ZKwTwTa4Sx0", "reps": "10-12", "rest": "1-2min", "warmup_sets": "1-2", "subs": [{"name": "High-Cable Cuffed Lateral Raise", "video": "https://youtu.be/8m2jNHBP580?si=a4KGz2Dm0gRioyBG"}, {"name": "Lean-In DB Lateral Raise", "video": "https://www.youtube.com/watch?v=BmYuAG2j2co"}]}, {"name": "Smith Machine Row", "technique": "Focus on squeezing your shoulder blades together, keeping your elbows at a ~45° angle.", "video": "https://youtu.be/Wmivm40AV3Q?si=pAcxmzGxP16bt5I5", "reps": "8-10", "rest": "2-3min", "warmup_sets": "1-2", "subs": [{"name": "Pendlay Deficit Row", "video": "https://youtu.be/MmuyHKYCLps?si=JK1d5szj5PIIbYYm"}, {"name": "Single-Arm DB Row", "video": "https://youtu.be/roKtfQZbxzg?si=x0BVOCTXzrksYhHL"}]}, {"name": "Overhead Cable Triceps Extension (Bar)", "technique": "Optionally pause for 0.5-1 second in the stretched aspect of each rep.", "video": "https://youtu.be/9_I1PqZAjdA?si=hLmz2aLH05YfsUTF", "reps": "10-12", "rest": "1-2min", "warmup_sets": "1", "subs": [{"name": "Overhead Cable Triceps Extension (Rope)", "video": "https://youtu.be/GYoUoVNlbGc?si=mKlJH3mz_e7-RCu0"}, {"name": "DB Skull Crusher", "video": "https://youtu.be/fbLTzgTKOR8?si=z-O6SNR4HG4rd09j"}]}, {"name": "Bayesian Cable Curl", "technique": "If you have a left-right bicep size imbalance, do these one arm at a time, starting with the weaker arm; take the weaker arm to the listed RPE, then match the reps with the other arm even if the RPE is lower, and if you have no imbalance, do both arms at the same time.", "video": "https://youtu.be/CWH5J_7kzjM?si=FlPzreLDPHogRxve", "reps": "10-12", "rest": "1-2min", "warmup_sets": "1", "subs": [{"name": "Seated Incline DB Curl", "video": "https://youtu.be/jQ9rkfvAbIc?si=m1Q5OHGTNvhD6TZ9"}, {"name": "Bayesian High Cable Curl", "video": "https://youtu.be/Z0NIYS9nyoQ?si=PgrGaJLln2uZLfnY"}]}], "Lower": [{"name": "Lying Leg Curl", "technique": "Set the machine so that you get the biggest stretch possible at the bottom, and prevent your butt from popping up as you curl.", "video": "https://youtu.be/sX4tGtcc62k?si=mparE5f2nb9KfXPl", "reps": "10-12", "rest": "1-2min", "warmup_sets": "2", "subs": [{"name": "Seated Leg Curl", "video": "https://youtu.be/yv0aAY7M1mk?si=Z1Cx7ih-vWTSTqq-"}, {"name": "Nordic Ham Curl", "video": "https://youtu.be/fzpYiRtzmFA?si=M3BGSywSskWqGRnE"}]}, {"name": "Smith Machine Static Lunge w/ Front Foot Elevated", "technique": "Elevate your front foot on a small box and minimize contribution from your back leg.", "video": "https://youtu.be/GOqHdmshRKY", "reps": "8-10", "rest": "3-5min", "warmup_sets": "2-4", "subs": [{"name": "DB Bulgarian Split Squat", "video": "https://youtu.be/htDXu61MPio?si=WNsXh0BmNMXONRHP"}, {"name": "High-Bar Back Squat", "video": "https://youtu.be/V-B_Y-OvOTQ?si=3cSY6hI1IDiedc8y"}]}, {"name": "45° Hyperextension", "technique": "Squeeze your glutes hard at the top of each rep, using slow controlled reps on the way down followed by an explosive positive.", "video": "https://youtu.be/lEeCPhlFZig?si=j-525U0GRL6YMLvK", "reps": "8-10", "rest": "2-3min", "warmup_sets": "2-4", "subs": [{"name": "Cable Pull-Through", "video": "https://youtu.be/9ksG-O0ZUto?si=I5F9HRiZe4C8JNOo"}, {"name": "Glute-Ham Raise", "video": "https://youtu.be/eFsNZc69m10?si=HeWumPVqClmv0LyC"}]}, {"name": "Leg Extension", "technique": "Set the seat back as far as it will go while still feeling comfortable, grab the handles as hard as you can to pull your butt down into the seat, use a 2-3 second negative, and feel your quads pulling apart on the negative.", "video": "https://youtu.be/uFbNtqP966A?si=3mIG7OVH30gHjNhd", "reps": "10-12", "rest": "1-2min", "warmup_sets": "1-2", "subs": [{"name": "Reverse Nordic", "video": "https://youtu.be/D-kqUKEQZZ0?si=1i2hWkoG06CDuFmq"}, {"name": "Sissy Squat", "video": "https://youtu.be/eWAjlO4FWPQ?si=CaRzMpTB37IdGgpM"}]}, {"name": "Leg Press Calf Press", "technique": "Pause 1-2 seconds at the bottom of each rep, and instead of just going up onto your toes, think about rolling your ankle back and forth on the balls of your feet.", "video": "https://youtu.be/S6DTPNZ_-F4?si=y3rx6TaVEuUONiI2", "reps": "8-10", "rest": "1-2min", "warmup_sets": "1-2", "subs": [{"name": "Seated Calf Raise", "video": "https://youtu.be/6pfj0G7VKdM?si=bXJmuLkyC3E3PYHW"}, {"name": "Standing Calf Raise", "video": "https://youtu.be/6lR2JdxUh7w?si=Q_4oyceNkI-WarRg"}]}, {"name": "Machine Crunch", "technique": "Round your lower back as you crunch and maintain a mind-muscle connection with your 6-pack.", "video": "https://youtu.be/K2yKEoazT3g?si=mLbXtOh8oUF8lcIs", "reps": "10-12", "rest": "1-2min", "warmup_sets": "1", "subs": [{"name": "Decline Crunch", "video": "https://youtu.be/ZheUsKqU81M?si=r3a6FT_AqWp1nq6L"}, {"name": "Weighted Cable Crunch", "video": "https://youtu.be/epBrpaGHMcg?si=FMV9IKBOvBkuUOZM"}]}], "Pull": [{"name": "Lean-Back Lat Pulldown", "technique": "Initiate the pulldown with a straight up posture; as you pull the bar down, lean back by about 15-30° to get the mid-back more involved, softly touch the bar to your chest on every rep and, even though you're leaning back, still control the weight.", "video": "https://youtu.be/Zjzt4MRbAlc?si=Z5K9MxycnTyrnB1N", "reps": "10-12", "rest": "2-3min", "warmup_sets": "2-3", "subs": [{"name": "Lean-Back Machine Pulldown", "video": "https://youtu.be/CrfvmSGfT2c?si=hsWBdUyeIyjzr_7h"}, {"name": "Pull-Up", "video": "https://youtu.be/5h_NehuTqe4?si=bZWK6q3A9wnD8TIW"}]}, {"name": "Chest-Supported T-Bar Row", "technique": "Flare elbows out at roughly 45° and squeeze your shoulder blades together hard at the top of each rep.", "video": "https://youtu.be/q8qlHwcuOtc?si=J-TyFYuv9rwi5VTy", "reps": "10-12", "rest": "2-3min", "warmup_sets": "2-3", "subs": [{"name": "Chest-Supported Machine Row", "video": "https://youtu.be/ijsSiWSzYw0?si=ADBJRkNSajLiVayN"}, {"name": "Incline Chest-Supported DB Row", "video": "https://youtu.be/okCWuhxJEvw?si=-Q9-BAJbFeebhfpF"}]}, {"name": "1-Arm 45° Cable Rear Delt Flye", "technique": "Pause for 1-2 seconds in the squeeze of each rep and contract the rear delts hard.", "video": "https://youtu.be/GhrVM-jPIEA?si=_qGmAZLOCDUWVHy_", "reps": "12-15", "rest": "1-2min", "warmup_sets": "1-2", "subs": [{"name": "Rope Face Pull", "video": "https://youtu.be/Y8fb_rtEU_4?si=nwaICiwwS3TatSq1"}, {"name": "Reverse Pec Deck", "video": null}]}, {"name": "Cable Paused Shrug-In", "technique": "Shrug up and in, thinking about shrugging \"up to your ears,\" with a 1-2 second pause in the squeeze at the top of each rep, then another 1-2 second pause in the stretch at the bottom of each rep.", "video": "https://youtu.be/Hy6f1Lz_PiA?si=MTEbKv_uMCL6zvge", "reps": "12-15", "rest": "1-2min", "warmup_sets": "2-3", "subs": [{"name": "Machine Shrug", "video": "https://youtu.be/ua0XuKwKQ9M?si=Y-kGNEq_riqAF2Tn"}, {"name": "DB Shrug", "video": "https://youtu.be/moFqLlptX7Q?si=vsQXeROXKVa3beB7"}]}, {"name": "Cable Rope Hammer Curl", "technique": "Squeeze the rope hard as you curl the weight up, with smooth, controlled reps.", "video": "https://youtu.be/TTgICSfj1hY?si=yOoxlJpIv6HqFkwW", "reps": "12-15", "rest": "1-2min", "warmup_sets": "1", "subs": [{"name": "DB Hammer Curl", "video": "https://youtu.be/xY3sQXYhk7A?si=DPCD_x4ApcM8y3uN"}, {"name": "Hammer Preacher Curl", "video": "https://youtu.be/dEdnC3ca-Yg?si=fAVE3jH_TAGmtG_u"}]}, {"name": "DB Concentration Curl", "technique": "Smooth, controlled reps with a mind-muscle connection to the biceps.", "video": "https://youtu.be/Oq7gJuAuJh0?si=MVr0h6JsUR4PxMgw", "reps": "15-20", "rest": "1-2min", "warmup_sets": "1", "subs": [{"name": "DB Preacher Curl", "video": "https://youtu.be/BFZyW_7ld0c?si=2quAznmV1D3pvYGG"}, {"name": "Concentration Cable Curl", "video": "https://youtu.be/WTkQLAethtg?si=BRKYwVgqPyD9Iayw"}]}], "Push": [{"name": "Machine Chest Press", "technique": "1 second pause at the bottom of each rep while maintaining tension on the pecs.", "video": "https://youtu.be/zDecGJLyVm8?si=VF-70ajNWU4cDHEV", "reps": "10-12", "rest": "3-5min", "warmup_sets": "2-4", "subs": [{"name": "DB Bench Press", "video": "https://youtu.be/nQL5ieH39sw?si=RjZSWBZ3CGKg-pax"}, {"name": "Barbell Bench Press", "video": "https://youtu.be/zGXvPjlgVkk?si=sTJq1mF8qaCapYbx"}]}, {"name": "Seated DB Shoulder Press", "technique": "Ensure that your elbows break at least 90°. Mind-muscle connection with your delts. Smooth, controlled reps.", "video": "https://youtu.be/B8PB5RPhTWQ?si=JQ8J3qbCDkUCGtt5", "reps": "10-12", "rest": "2-3min", "warmup_sets": "2-3", "subs": [{"name": "Cable Shoulder Press", "video": "https://youtu.be/OfjncdW_Vyc?si=kiSMQzlVHKNIQJ7J"}, {"name": "Machine Shoulder Press", "video": "https://youtu.be/SCQVmN1gYsk?si=Enyh4L6ZDiCc6RyU"}]}, {"name": "Bottom-Half Seated Cable Flye", "technique": "All reps and sets are to be performed in the bottom half of the ROM. Focus on feeling a deep stretch in your pecs at the bottom of each rep.", "video": "https://youtu.be/tsJMV9Gxw-o?si=RBV8vCl6CNAx22eD", "reps": "12-15", "rest": "1-2min", "warmup_sets": "1-2", "subs": [{"name": "Bottom-Half DB Flye", "video": "https://youtu.be/qJzc-iHKGdg?si=GGd61Dr4uoDUI9b6"}, {"name": "Low-to-High Cable Crossover", "video": "https://youtu.be/1LhGmhVFe2Y?si=vTZPhYePzGkU4I-g"}]}, {"name": "High-Cable Lateral Raise", "technique": "Focus on squeezing your lateral delt to move the weight.", "video": "https://youtu.be/MnMux3Wc0Ac?si=diOk1ZKwTwTa4Sx0", "reps": "12-15", "rest": "1-2min", "warmup_sets": "1", "subs": [{"name": "High-Cable Cuffed Lateral Raise", "video": "https://youtu.be/8m2jNHBP580?si=a4KGz2Dm0gRioyBG"}, {"name": "Lean-In DB Lateral Raise", "video": "https://www.youtube.com/watch?v=BmYuAG2j2co"}]}, {"name": "EZ-Bar Skull Crusher", "technique": "Optionally pause for 0.5-1 second in the stretched aspect of each rep.", "video": "https://youtu.be/oDKGCsTjAk8?si=6CA3mVlk1fYWb8Ek", "reps": "12-15", "rest": "1-2min", "warmup_sets": "1", "subs": [{"name": "DB Skull Crusher", "video": "https://youtu.be/fbLTzgTKOR8?si=z-O6SNR4HG4rd09j"}, {"name": "Katana Triceps Extension", "video": "https://youtu.be/R7f45Mv7yyg?si=xsSbcMbkSOuYetpO"}]}, {"name": "Triceps Pressdown (Bar)", "technique": "Focus on squeezing your triceps to move the weight.", "video": "https://youtu.be/o4eazahiXQw?si=L61XPqSVKpnjf1r1", "reps": "15-20", "rest": "1-2min", "warmup_sets": "1", "subs": [{"name": "Triceps Pressdown (Rope)", "video": "https://youtu.be/bCa036rGtVU?si=egxwlHADiCBQGss7"}, {"name": "DB Triceps Kickback", "video": "https://youtu.be/YdUUYFgpA7g?si=IiD6eODwVqDS3WlB"}]}, {"name": "Ab Wheel Rollout", "technique": "Don't just bend at your hips, use your abs to lower yourself down under control and pull yourself back up. If you don't have the core strength to get all the way extended at the bottom, try to progressively increase the ROM week to week.", "video": "https://youtu.be/gGTgyCU9gcg?si=2h_43OzMnRo5nVWU", "reps": "12-15", "rest": "1-2min", "warmup_sets": "1-2", "subs": [{"name": "Swiss Ball Rollout", "video": "https://youtu.be/FvekMyIs-yk?si=WE_SAmFUUdmsWGgL"}, {"name": "Long-Lever Plank", "video": "https://youtu.be/9rFS1gg0vJM?si=ihh3GBLwr9TyBojo"}]}], "Legs": [{"name": "Hack Squat", "technique": "Use a controlled negative (don't free fall) and then explode on the positive.", "video": "https://youtu.be/TWUnnDK8rck?si=NmqKbwgMcHmaDp6T", "reps": "10-12", "rest": "2-3min", "warmup_sets": "2-4", "subs": [{"name": "Leg Press", "video": "https://youtu.be/1yKAQLVV_XI?si=G0wEZEbz8Kq9vFnF"}, {"name": "DB Walking Lunge", "video": "https://youtu.be/BC_eDtrB-M4?si=lhut9GRQ9n9g82Mz"}]}, {"name": "Seated Leg Curl", "technique": "Lean forward over the machine to get a maximum stretch in your hamstrings.", "video": "https://youtu.be/yv0aAY7M1mk?si=Z1Cx7ih-vWTSTqq-", "reps": "12-15", "rest": "1-2min", "warmup_sets": "1-2", "subs": [{"name": "Lying Leg Curl", "video": "https://youtu.be/sX4tGtcc62k?si=mparE5f2nb9KfXPl"}, {"name": "Nordic Ham Curl", "video": "https://youtu.be/fzpYiRtzmFA?si=M3BGSywSskWqGRnE"}]}, {"name": "Walking Lunge", "technique": "Take medium strides and minimize contribution from the back leg.", "video": "https://youtu.be/BC_eDtrB-M4?si=j6tHLEbqdJRbGeTW", "reps": "10-12", "rest": "2-3min", "warmup_sets": "2-3", "subs": [{"name": "Smith Machine Static Lunge", "video": "https://youtu.be/SEjKxJGg_C8?si=I_mi9RO4vFVVhFER"}, {"name": "DB Static Lunge", "video": "https://youtu.be/hci6iKFtTkg?si=R8PHuNMWbGOoTd9e"}]}, {"name": "Machine Hip Abduction", "technique": "If possible, use pads to increase the range of motion on the machine, lean forward and grab onto the machine rails to stretch the glutes further.", "video": "https://youtu.be/pozooPg6PBE?si=uVtC8JPKXvZKeVlE", "reps": "12-15", "rest": "1-2min", "warmup_sets": "1-2", "subs": [{"name": "Cable Hip Abduction", "video": "https://youtu.be/552L1K3Rb_Q?si=bwLZLzHR0AHulO9I"}, {"name": "Lateral Band Walk", "video": "https://youtu.be/sOYvvFPYdsU?si=QAdyWBV_5NAX2CtW"}]}, {"name": "Standing Calf Raise", "technique": "Use a 1-2 second pause at the bottom of each rep, and instead of just going up onto your toes, think about rolling your ankle back and forth on the balls of your feet.", "video": "https://youtu.be/6lR2JdxUh7w?si=Q_4oyceNkI-WarRg", "reps": "12-15", "rest": "1-2min", "warmup_sets": "1-2", "subs": [{"name": "Seated Calf Raise", "video": "https://youtu.be/6pfj0G7VKdM?si=bXJmuLkyC3E3PYHW"}, {"name": "Leg Press Calf Press", "video": "https://youtu.be/S6DTPNZ_-F4?si=y3rx6TaVEuUONiI2"}]}]}}, "weekly": {"1|Upper": [{"ws": "1", "erpe": "N/A", "lrpe": "~6"}, {"ws": "1", "erpe": "N/A", "lrpe": "~7"}, {"ws": "1", "erpe": "N/A", "lrpe": "~6"}, {"ws": "1", "erpe": "N/A", "lrpe": "~6"}, {"ws": "1", "erpe": "N/A", "lrpe": "~6"}, {"ws": "1", "erpe": "N/A", "lrpe": "~7"}, {"ws": "1", "erpe": "N/A", "lrpe": "~7"}], "1|Lower": [{"ws": "1", "erpe": "N/A", "lrpe": "~7"}, {"ws": "1", "erpe": "N/A", "lrpe": "~6"}, {"ws": "1", "erpe": "N/A", "lrpe": "~6"}, {"ws": "1", "erpe": "N/A", "lrpe": "~7"}, {"ws": "1", "erpe": "N/A", "lrpe": "~7"}, {"ws": "1", "erpe": "N/A", "lrpe": "~7"}], "1|Pull": [{"ws": "1", "erpe": "N/A", "lrpe": "~6"}, {"ws": "1", "erpe": "N/A", "lrpe": "~6"}, {"ws": "1", "erpe": "N/A", "lrpe": "~7"}, {"ws": "1", "erpe": "N/A", "lrpe": "~6"}, {"ws": "1", "erpe": "N/A", "lrpe": "~7"}, {"ws": "1", "erpe": "N/A", "lrpe": "~7"}], "1|Push": [{"ws": "1", "erpe": "N/A", "lrpe": "~6"}, {"ws": "1", "erpe": "N/A", "lrpe": "~6"}, {"ws": "1", "erpe": "N/A", "lrpe": "~7"}, {"ws": "1", "erpe": "N/A", "lrpe": "~7"}, {"ws": "1", "erpe": "N/A", "lrpe": "~7"}, {"ws": "1", "erpe": "N/A", "lrpe": "~7"}, {"ws": "1", "erpe": "N/A", "lrpe": "~7"}], "1|Legs": [{"ws": "1", "erpe": "N/A", "lrpe": "~6"}, {"ws": "1", "erpe": "N/A", "lrpe": "~7"}, {"ws": "1", "erpe": "N/A", "lrpe": "~6"}, {"ws": "1", "erpe": "N/A", "lrpe": "~7"}, {"ws": "1", "erpe": "N/A", "lrpe": "~7"}], "2|Upper": [{"ws": "1", "erpe": "N/A", "lrpe": "~7"}, {"ws": "1", "erpe": "N/A", "lrpe": "~8"}, {"ws": "1", "erpe": "N/A", "lrpe": "~7"}, {"ws": "1", "erpe": "N/A", "lrpe": "~8"}, {"ws": "1", "erpe": "N/A", "lrpe": "~7"}, {"ws": "1", "erpe": "N/A", "lrpe": "~8"}, {"ws": "1", "erpe": "N/A", "lrpe": "~8"}], "2|Lower": [{"ws": "1", "erpe": "N/A", "lrpe": "~8"}, {"ws": "1", "erpe": "N/A", "lrpe": "~7"}, {"ws": "1", "erpe": "N/A", "lrpe": "~7"}, {"ws": "1", "erpe": "N/A", "lrpe": "~8"}, {"ws": "1", "erpe": "N/A", "lrpe": "~8"}, {"ws": "1", "erpe": "N/A", "lrpe": "~8"}], "2|Pull": [{"ws": "1", "erpe": "N/A", "lrpe": "~7"}, {"ws": "1", "erpe": "N/A", "lrpe": "~7"}, {"ws": "1", "erpe": "N/A", "lrpe": "~8"}, {"ws": "1", "erpe": "N/A", "lrpe": "~7"}, {"ws": "1", "erpe": "N/A", "lrpe": "~8"}, {"ws": "1", "erpe": "N/A", "lrpe": "~8"}], "2|Push": [{"ws": "1", "erpe": "N/A", "lrpe": "~7"}, {"ws": "1", "erpe": "N/A", "lrpe": "~7"}, {"ws": "1", "erpe": "N/A", "lrpe": "~8"}, {"ws": "1", "erpe": "N/A", "lrpe": "~8"}, {"ws": "1", "erpe": "N/A", "lrpe": "~8"}, {"ws": "1", "erpe": "N/A", "lrpe": "~8"}, {"ws": "1", "erpe": "N/A", "lrpe": "~8"}], "2|Legs": [{"ws": "1", "erpe": "N/A", "lrpe": "~7"}, {"ws": "1", "erpe": "N/A", "lrpe": "~8"}, {"ws": "1", "erpe": "N/A", "lrpe": "~7"}, {"ws": "1", "erpe": "N/A", "lrpe": "~8"}, {"ws": "1", "erpe": "N/A", "lrpe": "~8"}], "3|Upper": [{"ws": "2", "erpe": "~7", "lrpe": "~7"}, {"ws": "2", "erpe": "~7", "lrpe": "~8"}, {"ws": "2", "erpe": "~7", "lrpe": "~7"}, {"ws": "2", "erpe": "~7", "lrpe": "~8"}, {"ws": "2", "erpe": "~7", "lrpe": "~7"}, {"ws": "2", "erpe": "~7", "lrpe": "~8"}, {"ws": "2", "erpe": "~7", "lrpe": "~8"}], "3|Lower": [{"ws": "2", "erpe": "~7", "lrpe": "~8"}, {"ws": "2", "erpe": "~7", "lrpe": "~7"}, {"ws": "2", "erpe": "~7", "lrpe": "~7"}, {"ws": "2", "erpe": "~7", "lrpe": "~8"}, {"ws": "2", "erpe": "~7", "lrpe": "~8"}, {"ws": "2", "erpe": "~7", "lrpe": "~8"}], "3|Pull": [{"ws": "2", "erpe": "~7", "lrpe": "~7"}, {"ws": "2", "erpe": "~7", "lrpe": "~7"}, {"ws": "2", "erpe": "~7", "lrpe": "~8"}, {"ws": "2", "erpe": "~7", "lrpe": "~7"}, {"ws": "2", "erpe": "~7", "lrpe": "~8"}, {"ws": "2", "erpe": "~7", "lrpe": "~8"}], "3|Push": [{"ws": "2", "erpe": "~7", "lrpe": "~7"}, {"ws": "2", "erpe": "~7", "lrpe": "~7"}, {"ws": "2", "erpe": "~7", "lrpe": "~8"}, {"ws": "2", "erpe": "~7", "lrpe": "~8"}, {"ws": "2", "erpe": "~7", "lrpe": "~8"}, {"ws": "2", "erpe": "~7", "lrpe": "~8"}, {"ws": "2", "erpe": "~7", "lrpe": "~8"}], "3|Legs": [{"ws": "2", "erpe": "~7", "lrpe": "~7"}, {"ws": "2", "erpe": "~7", "lrpe": "~8"}, {"ws": "2", "erpe": "~7", "lrpe": "~7"}, {"ws": "2", "erpe": "~7", "lrpe": "~8"}, {"ws": "2", "erpe": "~7", "lrpe": "~8"}], "4|Upper": [{"ws": "2", "erpe": "~7", "lrpe": "~7"}, {"ws": "2", "erpe": "~7", "lrpe": "~8"}, {"ws": "2", "erpe": "~7", "lrpe": "~7"}, {"ws": "2", "erpe": "~7", "lrpe": "~8"}, {"ws": "2", "erpe": "~7", "lrpe": "~7"}, {"ws": "2", "erpe": "~7", "lrpe": "~8"}, {"ws": "2", "erpe": "~7", "lrpe": "~8"}], "4|Lower": [{"ws": "2", "erpe": "~7", "lrpe": "~8"}, {"ws": "2", "erpe": "~7", "lrpe": "~7"}, {"ws": "2", "erpe": "~7", "lrpe": "~7"}, {"ws": "2", "erpe": "~7", "lrpe": "~8"}, {"ws": "2", "erpe": "~7", "lrpe": "~8"}, {"ws": "2", "erpe": "~7", "lrpe": "~8"}], "4|Pull": [{"ws": "2", "erpe": "~7", "lrpe": "~7"}, {"ws": "2", "erpe": "~7", "lrpe": "~7"}, {"ws": "2", "erpe": "~7", "lrpe": "~8"}, {"ws": "2", "erpe": "~7", "lrpe": "~7"}, {"ws": "2", "erpe": "~7", "lrpe": "~8"}, {"ws": "2", "erpe": "~7", "lrpe": "~8"}], "4|Push": [{"ws": "2", "erpe": "~7", "lrpe": "~7"}, {"ws": "2", "erpe": "~7", "lrpe": "~7"}, {"ws": "2", "erpe": "~7", "lrpe": "~8"}, {"ws": "2", "erpe": "~7", "lrpe": "~8"}, {"ws": "2", "erpe": "~7", "lrpe": "~8"}, {"ws": "2", "erpe": "~7", "lrpe": "~8"}, {"ws": "2", "erpe": "~7", "lrpe": "~8"}], "4|Legs": [{"ws": "2", "erpe": "~7", "lrpe": "~7"}, {"ws": "2", "erpe": "~7", "lrpe": "~8"}, {"ws": "2", "erpe": "~7", "lrpe": "~7"}, {"ws": "2", "erpe": "~7", "lrpe": "~8"}, {"ws": "2", "erpe": "~7", "lrpe": "~8"}], "5|Upper": [{"ws": "2", "erpe": "~7", "lrpe": "~7"}, {"ws": "2", "erpe": "~7", "lrpe": "~8"}, {"ws": "2", "erpe": "~7", "lrpe": "~7"}, {"ws": "2", "erpe": "~7", "lrpe": "~8"}, {"ws": "2", "erpe": "~7", "lrpe": "~7"}, {"ws": "2", "erpe": "~7", "lrpe": "~8"}, {"ws": "2", "erpe": "~7", "lrpe": "~8"}], "5|Lower": [{"ws": "2", "erpe": "~7", "lrpe": "~8"}, {"ws": "2", "erpe": "~7", "lrpe": "~7"}, {"ws": "2", "erpe": "~7", "lrpe": "~7"}, {"ws": "2", "erpe": "~7", "lrpe": "~8"}, {"ws": "2", "erpe": "~7", "lrpe": "~8"}, {"ws": "2", "erpe": "~7", "lrpe": "~8"}], "5|Pull": [{"ws": "2", "erpe": "~7", "lrpe": "~7"}, {"ws": "2", "erpe": "~7", "lrpe": "~7"}, {"ws": "2", "erpe": "~7", "lrpe": "~8"}, {"ws": "2", "erpe": "~7", "lrpe": "~7"}, {"ws": "2", "erpe": "~7", "lrpe": "~8"}, {"ws": "2", "erpe": "~7", "lrpe": "~8"}], "5|Push": [{"ws": "2", "erpe": "~7", "lrpe": "~7"}, {"ws": "2", "erpe": "~7", "lrpe": "~7"}, {"ws": "2", "erpe": "~7", "lrpe": "~8"}, {"ws": "2", "erpe": "~7", "lrpe": "~8"}, {"ws": "2", "erpe": "~7", "lrpe": "~8"}, {"ws": "2", "erpe": "~7", "lrpe": "~8"}, {"ws": "2", "erpe": "~7", "lrpe": "~8"}], "5|Legs": [{"ws": "2", "erpe": "~7", "lrpe": "~7"}, {"ws": "2", "erpe": "~7", "lrpe": "~8"}, {"ws": "2", "erpe": "~7", "lrpe": "~7"}, {"ws": "2", "erpe": "~7", "lrpe": "~8"}, {"ws": "2", "erpe": "~7", "lrpe": "~8"}], "6|Upper": [{"ws": "1", "erpe": "N/A", "lrpe": "~6"}, {"ws": "1", "erpe": "N/A", "lrpe": "~7"}, {"ws": "1", "erpe": "N/A", "lrpe": "~6"}, {"ws": "1", "erpe": "N/A", "lrpe": "~6"}, {"ws": "1", "erpe": "N/A", "lrpe": "~6"}, {"ws": "1", "erpe": "N/A", "lrpe": "~7"}, {"ws": "1", "erpe": "N/A", "lrpe": "~7"}], "6|Lower": [{"ws": "1", "erpe": "N/A", "lrpe": "~7"}, {"ws": "1", "erpe": "N/A", "lrpe": "~6"}, {"ws": "1", "erpe": "N/A", "lrpe": "~6"}, {"ws": "1", "erpe": "N/A", "lrpe": "~7"}, {"ws": "1", "erpe": "N/A", "lrpe": "~7"}, {"ws": "1", "erpe": "N/A", "lrpe": "~7"}], "6|Pull": [{"ws": "1", "erpe": "N/A", "lrpe": "~6"}, {"ws": "1", "erpe": "N/A", "lrpe": "~6"}, {"ws": "1", "erpe": "N/A", "lrpe": "~7"}, {"ws": "1", "erpe": "N/A", "lrpe": "~6"}, {"ws": "1", "erpe": "N/A", "lrpe": "~7"}, {"ws": "1", "erpe": "N/A", "lrpe": "~7"}], "6|Push": [{"ws": "1", "erpe": "N/A", "lrpe": "~6"}, {"ws": "1", "erpe": "N/A", "lrpe": "~6"}, {"ws": "1", "erpe": "N/A", "lrpe": "~7"}, {"ws": "1", "erpe": "N/A", "lrpe": "~7"}, {"ws": "1", "erpe": "N/A", "lrpe": "~7"}, {"ws": "1", "erpe": "N/A", "lrpe": "~7"}, {"ws": "1", "erpe": "N/A", "lrpe": "~7"}], "6|Legs": [{"ws": "1", "erpe": "N/A", "lrpe": "~6"}, {"ws": "1", "erpe": "N/A", "lrpe": "~7"}, {"ws": "1", "erpe": "N/A", "lrpe": "~6"}, {"ws": "1", "erpe": "N/A", "lrpe": "~7"}, {"ws": "1", "erpe": "N/A", "lrpe": "~7"}], "7|Upper": [{"ws": "3", "erpe": "~7-8", "lrpe": "~7-8"}, {"ws": "2", "erpe": "~7-8", "lrpe": "~8-9"}, {"ws": "3", "erpe": "~7-8", "lrpe": "~7-8"}, {"ws": "2", "erpe": "~8-9", "lrpe": "10"}, {"ws": "2", "erpe": "~7-8", "lrpe": "~7-8"}, {"ws": "2", "erpe": "~8-9", "lrpe": "10"}, {"ws": "2", "erpe": "~8-9", "lrpe": "10"}], "7|Lower": [{"ws": "2", "erpe": "~7-8", "lrpe": "~8-9"}, {"ws": "3", "erpe": "~7-8", "lrpe": "~7-8"}, {"ws": "3", "erpe": "~7-8", "lrpe": "~7-8"}, {"ws": "2", "erpe": "~8-9", "lrpe": "10"}, {"ws": "2", "erpe": "~8-9", "lrpe": "10"}, {"ws": "2", "erpe": "~8-9", "lrpe": "10"}], "7|Pull": [{"ws": "2", "erpe": "~7-8", "lrpe": "~7-8"}, {"ws": "3", "erpe": "~8-9", "lrpe": "10"}, {"ws": "2", "erpe": "~8-9", "lrpe": "10"}, {"ws": "2", "erpe": "~7", "lrpe": "~8-9"}, {"ws": "3", "erpe": "~7", "lrpe": "~8-9"}, {"ws": "2", "erpe": "~8-9", "lrpe": "10"}], "7|Push": [{"ws": "3", "erpe": "~7-8", "lrpe": "~7-8"}, {"ws": "2", "erpe": "~7-8", "lrpe": "~7-8"}, {"ws": "2", "erpe": "~8-9", "lrpe": "10"}, {"ws": "2", "erpe": "~8-9", "lrpe": "10"}, {"ws": "3", "erpe": "~7-8", "lrpe": "~8-9"}, {"ws": "2", "erpe": "~8-9", "lrpe": "10"}, {"ws": "2", "erpe": "~8-9", "lrpe": "10"}], "7|Legs": [{"ws": "3", "erpe": "~7-8", "lrpe": "~7-8"}, {"ws": "2", "erpe": "~8-9", "lrpe": "10"}, {"ws": "2", "erpe": "~7-8", "lrpe": "~7-8"}, {"ws": "2", "erpe": "~8-9", "lrpe": "10"}, {"ws": "3", "erpe": "~8-9", "lrpe": "10"}], "8|Upper": [{"ws": "3", "erpe": "~7-8", "lrpe": "~7-8"}, {"ws": "2", "erpe": "~7-8", "lrpe": "~8-9"}, {"ws": "3", "erpe": "~7-8", "lrpe": "~7-8"}, {"ws": "2", "erpe": "~8-9", "lrpe": "10"}, {"ws": "2", "erpe": "~7-8", "lrpe": "~7-8"}, {"ws": "2", "erpe": "~8-9", "lrpe": "10"}, {"ws": "2", "erpe": "~8-9", "lrpe": "10"}], "8|Lower": [{"ws": "2", "erpe": "~7-8", "lrpe": "~8-9"}, {"ws": "3", "erpe": "~7-8", "lrpe": "~7-8"}, {"ws": "3", "erpe": "~7-8", "lrpe": "~7-8"}, {"ws": "2", "erpe": "~8-9", "lrpe": "10"}, {"ws": "2", "erpe": "~8-9", "lrpe": "10"}, {"ws": "2", "erpe": "~8-9", "lrpe": "10"}], "8|Pull": [{"ws": "2", "erpe": "~7-8", "lrpe": "~7-8"}, {"ws": "3", "erpe": "~8-9", "lrpe": "10"}, {"ws": "2", "erpe": "~8-9", "lrpe": "10"}, {"ws": "2", "erpe": "~7", "lrpe": "~8-9"}, {"ws": "3", "erpe": "~7", "lrpe": "~8-9"}, {"ws": "2", "erpe": "~8-9", "lrpe": "10"}], "8|Push": [{"ws": "3", "erpe": "~7-8", "lrpe": "~7-8"}, {"ws": "2", "erpe": "~7-8", "lrpe": "~7-8"}, {"ws": "2", "erpe": "~8-9", "lrpe": "10"}, {"ws": "2", "erpe": "~8-9", "lrpe": "10"}, {"ws": "3", "erpe": "~7-8", "lrpe": "~8-9"}, {"ws": "2", "erpe": "~8-9", "lrpe": "10"}, {"ws": "2", "erpe": "~8-9", "lrpe": "10"}], "8|Legs": [{"ws": "3", "erpe": "~7-8", "lrpe": "~7-8"}, {"ws": "2", "erpe": "~8-9", "lrpe": "10"}, {"ws": "2", "erpe": "~7-8", "lrpe": "~7-8"}, {"ws": "2", "erpe": "~8-9", "lrpe": "10"}, {"ws": "3", "erpe": "~8-9", "lrpe": "10"}], "9|Upper": [{"ws": "3", "erpe": "~7-8", "lrpe": "~7-8"}, {"ws": "2", "erpe": "~7-8", "lrpe": "~8-9"}, {"ws": "3", "erpe": "~7-8", "lrpe": "~7-8"}, {"ws": "2", "erpe": "~8-9", "lrpe": "10"}, {"ws": "2", "erpe": "~7-8", "lrpe": "~7-8"}, {"ws": "2", "erpe": "~8-9", "lrpe": "10"}, {"ws": "2", "erpe": "~8-9", "lrpe": "10"}], "9|Lower": [{"ws": "2", "erpe": "~7-8", "lrpe": "~8-9"}, {"ws": "3", "erpe": "~7-8", "lrpe": "~7-8"}, {"ws": "3", "erpe": "~7-8", "lrpe": "~7-8"}, {"ws": "2", "erpe": "~8-9", "lrpe": "10"}, {"ws": "2", "erpe": "~8-9", "lrpe": "10"}, {"ws": "2", "erpe": "~8-9", "lrpe": "10"}], "9|Pull": [{"ws": "2", "erpe": "~7-8", "lrpe": "~7-8"}, {"ws": "3", "erpe": "~8-9", "lrpe": "10"}, {"ws": "2", "erpe": "~8-9", "lrpe": "10"}, {"ws": "2", "erpe": "~7", "lrpe": "~8-9"}, {"ws": "3", "erpe": "~7", "lrpe": "~8-9"}, {"ws": "2", "erpe": "~8-9", "lrpe": "10"}], "9|Push": [{"ws": "3", "erpe": "~7-8", "lrpe": "~7-8"}, {"ws": "2", "erpe": "~7-8", "lrpe": "~7-8"}, {"ws": "2", "erpe": "~8-9", "lrpe": "10"}, {"ws": "2", "erpe": "~8-9", "lrpe": "10"}, {"ws": "3", "erpe": "~7-8", "lrpe": "~8-9"}, {"ws": "2", "erpe": "~8-9", "lrpe": "10"}, {"ws": "2", "erpe": "~8-9", "lrpe": "10"}], "9|Legs": [{"ws": "3", "erpe": "~7-8", "lrpe": "~7-8"}, {"ws": "2", "erpe": "~8-9", "lrpe": "10"}, {"ws": "2", "erpe": "~7-8", "lrpe": "~7-8"}, {"ws": "2", "erpe": "~8-9", "lrpe": "10"}, {"ws": "3", "erpe": "~8-9", "lrpe": "10"}], "10|Upper": [{"ws": "3", "erpe": "~7-8", "lrpe": "~7-8"}, {"ws": "2", "erpe": "~7-8", "lrpe": "~8-9"}, {"ws": "3", "erpe": "~7-8", "lrpe": "~7-8"}, {"ws": "2", "erpe": "~8-9", "lrpe": "10"}, {"ws": "2", "erpe": "~7-8", "lrpe": "~7-8"}, {"ws": "2", "erpe": "~8-9", "lrpe": "10"}, {"ws": "2", "erpe": "~8-9", "lrpe": "10"}], "10|Lower": [{"ws": "2", "erpe": "~7-8", "lrpe": "~8-9"}, {"ws": "3", "erpe": "~7-8", "lrpe": "~7-8"}, {"ws": "3", "erpe": "~7-8", "lrpe": "~7-8"}, {"ws": "2", "erpe": "~8-9", "lrpe": "10"}, {"ws": "2", "erpe": "~8-9", "lrpe": "10"}, {"ws": "2", "erpe": "~8-9", "lrpe": "10"}], "10|Pull": [{"ws": "2", "erpe": "~7-8", "lrpe": "~7-8"}, {"ws": "3", "erpe": "~8-9", "lrpe": "10"}, {"ws": "2", "erpe": "~8-9", "lrpe": "10"}, {"ws": "2", "erpe": "~7", "lrpe": "~8-9"}, {"ws": "3", "erpe": "~7", "lrpe": "~8-9"}, {"ws": "2", "erpe": "~8-9", "lrpe": "10"}], "10|Push": [{"ws": "3", "erpe": "~7-8", "lrpe": "~7-8"}, {"ws": "2", "erpe": "~7-8", "lrpe": "~7-8"}, {"ws": "2", "erpe": "~8-9", "lrpe": "10"}, {"ws": "2", "erpe": "~8-9", "lrpe": "10"}, {"ws": "3", "erpe": "~7-8", "lrpe": "~8-9"}, {"ws": "2", "erpe": "~8-9", "lrpe": "10"}, {"ws": "2", "erpe": "~8-9", "lrpe": "10"}], "10|Legs": [{"ws": "3", "erpe": "~7-8", "lrpe": "~7-8"}, {"ws": "2", "erpe": "~8-9", "lrpe": "10"}, {"ws": "2", "erpe": "~7-8", "lrpe": "~7-8"}, {"ws": "2", "erpe": "~8-9", "lrpe": "10"}, {"ws": "3", "erpe": "~8-9", "lrpe": "10"}], "11|Upper": [{"ws": "3", "erpe": "~7-8", "lrpe": "~7-8"}, {"ws": "2", "erpe": "~7-8", "lrpe": "~8-9"}, {"ws": "3", "erpe": "~7-8", "lrpe": "~7-8"}, {"ws": "2", "erpe": "~8-9", "lrpe": "10"}, {"ws": "2", "erpe": "~7-8", "lrpe": "~7-8"}, {"ws": "2", "erpe": "~8-9", "lrpe": "10"}, {"ws": "2", "erpe": "~8-9", "lrpe": "10"}], "11|Lower": [{"ws": "2", "erpe": "~7-8", "lrpe": "~8-9"}, {"ws": "3", "erpe": "~7-8", "lrpe": "~7-8"}, {"ws": "3", "erpe": "~7-8", "lrpe": "~7-8"}, {"ws": "2", "erpe": "~8-9", "lrpe": "10"}, {"ws": "2", "erpe": "~8-9", "lrpe": "10"}, {"ws": "2", "erpe": "~8-9", "lrpe": "10"}], "11|Pull": [{"ws": "2", "erpe": "~7-8", "lrpe": "~7-8"}, {"ws": "3", "erpe": "~8-9", "lrpe": "10"}, {"ws": "2", "erpe": "~8-9", "lrpe": "10"}, {"ws": "2", "erpe": "~7", "lrpe": "~8-9"}, {"ws": "3", "erpe": "~7", "lrpe": "~8-9"}, {"ws": "2", "erpe": "~8-9", "lrpe": "10"}], "11|Push": [{"ws": "3", "erpe": "~7-8", "lrpe": "~7-8"}, {"ws": "2", "erpe": "~7-8", "lrpe": "~7-8"}, {"ws": "2", "erpe": "~8-9", "lrpe": "10"}, {"ws": "2", "erpe": "~8-9", "lrpe": "10"}, {"ws": "3", "erpe": "~7-8", "lrpe": "~8-9"}, {"ws": "2", "erpe": "~8-9", "lrpe": "10"}, {"ws": "2", "erpe": "~8-9", "lrpe": "10"}], "11|Legs": [{"ws": "3", "erpe": "~7-8", "lrpe": "~7-8"}, {"ws": "2", "erpe": "~8-9", "lrpe": "10"}, {"ws": "2", "erpe": "~7-8", "lrpe": "~7-8"}, {"ws": "2", "erpe": "~8-9", "lrpe": "10"}, {"ws": "3", "erpe": "~8-9", "lrpe": "10"}], "12|Upper": [{"ws": "3", "erpe": "~7-8", "lrpe": "~7-8"}, {"ws": "2", "erpe": "~7-8", "lrpe": "~8-9"}, {"ws": "3", "erpe": "~7-8", "lrpe": "~7-8"}, {"ws": "2", "erpe": "~8-9", "lrpe": "10"}, {"ws": "2", "erpe": "~7-8", "lrpe": "~7-8"}, {"ws": "2", "erpe": "~8-9", "lrpe": "10"}, {"ws": "2", "erpe": "~8-9", "lrpe": "10"}], "12|Lower": [{"ws": "2", "erpe": "~7-8", "lrpe": "~8-9"}, {"ws": "3", "erpe": "~7-8", "lrpe": "~7-8"}, {"ws": "3", "erpe": "~7-8", "lrpe": "~7-8"}, {"ws": "2", "erpe": "~8-9", "lrpe": "10"}, {"ws": "2", "erpe": "~8-9", "lrpe": "10"}, {"ws": "2", "erpe": "~8-9", "lrpe": "10"}], "12|Pull": [{"ws": "2", "erpe": "~7-8", "lrpe": "~7-8"}, {"ws": "3", "erpe": "~8-9", "lrpe": "10"}, {"ws": "2", "erpe": "~8-9", "lrpe": "10"}, {"ws": "2", "erpe": "~7", "lrpe": "~8-9"}, {"ws": "3", "erpe": "~7", "lrpe": "~8-9"}, {"ws": "2", "erpe": "~8-9", "lrpe": "10"}], "12|Push": [{"ws": "3", "erpe": "~7-8", "lrpe": "~7-8"}, {"ws": "2", "erpe": "~7-8", "lrpe": "~7-8"}, {"ws": "2", "erpe": "~8-9", "lrpe": "10"}, {"ws": "2", "erpe": "~8-9", "lrpe": "10"}, {"ws": "3", "erpe": "~7-8", "lrpe": "~8-9"}, {"ws": "2", "erpe": "~8-9", "lrpe": "10"}, {"ws": "2", "erpe": "~8-9", "lrpe": "10"}], "12|Legs": [{"ws": "3", "erpe": "~7-8", "lrpe": "~7-8"}, {"ws": "2", "erpe": "~8-9", "lrpe": "10"}, {"ws": "2", "erpe": "~7-8", "lrpe": "~7-8"}, {"ws": "2", "erpe": "~8-9", "lrpe": "10"}, {"ws": "3", "erpe": "~8-9", "lrpe": "10"}]}, "methodology": {"program_notes": ["Perform a full general warm-up plus the exercise-specific warm-up before every single workout; it should only take 5-10 minutes max.", "Watch each exercise's clickable demo link before starting the workout to learn correct technique.", "In the first week of the program most sets are taken to an RPE of only about 6-7 (leaving 3-4 reps in the tank), because Week 1 serves as a deload/intro week.", "After the first week the intensity increases and most sets are taken to about 2-3 reps shy of failure.", "Volume may feel low and workouts may feel fast in Weeks 1 and 2 -- that is intentional; use the time to master your technique.", "All other aspects (when to substitute an exercise, how to progress through the given rep ranges, full RPE explanation) are covered in the Bodybuilding Transformation System Guidebook, which should be read fully before the first workout."], "rpe_explanation": "RPE (Rate of Perceived Exertion) measures how close a set is taken to failure: an RPE of ~6-7 means leaving roughly 3-4 reps in the tank, while ~2-3 reps shy of failure is the higher intensity used after Week 1. Every exercise's working sets are split into Early Sets and Last Sets. Early Sets are all the sets that come before the Last Set and are kept slightly easier (a little lower RPE). The Last Set is pushed closer to failure at the higher target RPE. In the first two weeks there is only one working set per exercise, so only a Last-Set RPE is prescribed (no Early-Set RPE).", "general_warmup": [{"move": "Light cardio on a machine of your choice (treadmill, stairmaster, elliptical, bike, etc.)", "dose": "5-10 minutes"}, {"move": "Arm Swings", "dose": "10 reps per side"}, {"move": "Arm Circles", "dose": "10 reps per side"}, {"move": "Front-to-Back Leg Swings", "dose": "10 reps per side"}, {"move": "Side-to-Side Leg Swings", "dose": "10 reps per side"}, {"move": "Cable External Rotation (optional)", "dose": "15 reps per side"}], "warmup_pyramids": [{"sets_listed": "1 Warm-Up Set Listed", "scheme": "Use ~60% of your planned working weight for ~6-10 reps (or until you feel warm and loose)."}, {"sets_listed": "2 Warm-Up Sets Listed (mini warm-up pyramid)", "scheme": "Set #1 = ~50% of working weight for ~6-10 reps; Set #2 = ~70% of working weight for 4-6 reps."}, {"sets_listed": "3 Warm-Up Sets Listed (full warm-up pyramid)", "scheme": "Set #1 = ~45% of working weight for ~6-10 reps; Set #2 = ~65% for 4-6 reps; Set #3 = ~85% for 3-4 reps."}, {"sets_listed": "4 Warm-Up Sets Listed (full warm-up pyramid)", "scheme": "Set #1 = ~45% of working weight for ~6-10 reps; Set #2 = ~60% for 4-6 reps; Set #3 = ~75% for 3-5 reps; Set #4 = ~85% for 2-4 reps."}], "block_structure": "The program runs across two periodized blocks. The Foundation Block covers Weeks 1-5 and the Ramping Block covers Weeks 6-12. Week 1 functions as a deload/intro week, with most sets at a low RPE of ~6-7 (3-4 reps in the tank) to master technique; in the first two weeks volume is deliberately low and there is only one working set per exercise (Last Set only). After Week 1 intensity ramps up to about 2-3 reps shy of failure, and as the program progresses the number of working sets grows (from 1 set in the early weeks up to 2 then 3 sets, with Early Sets kept slightly easier than the harder Last Set). A second deload occurs at the start of the Ramping Block (Week 6), mirroring the Week 1 deload, before intensity and volume build again toward Week 12."}};
+
+/* ============================================================
+   STATE & HELPERS
+   ============================================================ */
+const LS_LOG="tt_log_v1";       // {"W|D|exIdx|setIdx":{w:"",r:"",done:bool}}
+const LS_PREFS="tt_prefs_v1";   // {unit, week, day}
+const KG2LB=2.20462;
+
+function loadLog(){try{return JSON.parse(localStorage.getItem(LS_LOG))||{};}catch(e){return{};}}
+function saveLog(l){try{localStorage.setItem(LS_LOG,JSON.stringify(l));}catch(e){}}
+function loadPrefs(){try{return JSON.parse(localStorage.getItem(LS_PREFS))||{};}catch(e){return{};}}
+function savePrefs(p){try{localStorage.setItem(LS_PREFS,JSON.stringify(p));}catch(e){}}
+
+let LOG=loadLog();
+let PREFS=loadPrefs();
+let unit=PREFS.unit||"kg";
+let curWeek=PREFS.week||1;
+let curDay=PREFS.day||"Upper";
+
+const DAY_LABELS={Upper:"Upper",Lower:"Lower",Pull:"Pull",Push:"Push",Legs:"Legs"};
+
+// which block does a week belong to
+function blockForWeek(w){ return DATA.blocks["1"].weeks.includes(w) ? "1" : "2"; }
+function isDeload(w){ return DATA.deloadWeeks.includes(w); }
+
+// number of working sets for an exercise in a given week/day/index (defensive)
+function wsCount(week,day,idx){
+  const arr=(DATA.weekly[week+"|"+day])||[];
+  const e=arr[idx];
+  let n=parseInt((e&&e.ws)||"1",10);
+  if(isNaN(n)||n<1) n=1;
+  return n;
+}
+function rpeFor(week,day,idx){
+  const arr=(DATA.weekly[week+"|"+day])||[];
+  const e=arr[idx]||{};
+  return {erpe:e.erpe||"N/A", lrpe:e.lrpe||"N/A"};
+}
+function exList(week,day){
+  const b=blockForWeek(week);
+  return (DATA.days[b]&&DATA.days[b][day])||[];
+}
+
+// parse rest string like "2-3min" / "3-5min" -> seconds (take lower bound)
+function restSeconds(rest){
+  if(!rest) return 90;
+  const m=String(rest).match(/(\d+)\s*-?\s*(\d+)?\s*min/i);
+  if(m){ const lo=parseInt(m[1],10); return lo*60; }
+  const s=String(rest).match(/(\d+)\s*s/i);
+  if(s) return parseInt(s[1],10);
+  return 90;
+}
+
+function logKey(w,d,ex,set){return w+"|"+d+"|"+ex+"|"+set;}
+function dispWeight(v){ // stored always as kg string; convert for display
+  if(v===""||v==null) return "";
+  if(unit==="kg") return v;
+  const n=parseFloat(v); if(isNaN(n)) return v;
+  return (Math.round(n*KG2LB*10)/10).toString();
+}
+function toStoreWeight(v){ // input is in current unit -> store kg
+  if(v==="") return "";
+  const n=parseFloat(v.replace(",","."));
+  if(isNaN(n)) return "";
+  if(unit==="kg") return n.toString();
+  return (Math.round((n/KG2LB)*100)/100).toString();
+}
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]));}
+
+// "Letztes Mal": find most recent earlier week where this exercise (same block+day+idx, matched by name) was logged
+function lastTime(week,day,idx){
+  const name=(exList(week,day)[idx]||{}).name;
+  if(!name) return null;
+  for(let w=week-1; w>=1; w--){
+    const list=exList(w,day);
+    // find same-named exercise index in that week
+    let i=list.findIndex(e=>e.name===name);
+    if(i<0) continue;
+    const sets=wsCount(w,day,i);
+    let found=[];
+    for(let s=0;s<sets;s++){
+      const e=LOG[logKey(w,day,i,s)];
+      if(e&&(e.w!==""||e.r!=="")) found.push(e);
+    }
+    if(found.length){
+      return {week:w, sets:found.map(e=>({w:e.w,r:e.r}))};
+    }
+  }
+  return null;
+}
+
+/* ============================================================
+   RENDER: week selector + day tabs
+   ============================================================ */
+function buildWeekSelect(){
+  const sel=document.getElementById("weekSelect");
+  sel.innerHTML="";
+  for(let w=1;w<=12;w++){
+    const b=blockForWeek(w);
+    const bn=DATA.blocks[b].name;
+    const opt=document.createElement("option");
+    opt.value=w;
+    opt.textContent="Woche "+w+" – "+bn+(isDeload(w)?" (Deload)":"");
+    sel.appendChild(opt);
+  }
+  sel.value=curWeek;
+}
+function buildDayTabs(){
+  const wrap=document.getElementById("dayTabs");
+  wrap.innerHTML="";
+  DATA.dayOrder.forEach(day=>{
+    const tab=document.createElement("button");
+    tab.className="day-tab"+(day===curDay?" active":"");
+    const done=dayIsComplete(curWeek,day);
+    tab.innerHTML=esc(DAY_LABELS[day])+(done?'<span class="dot"></span>':'');
+    tab.onclick=()=>{curDay=day;persist();renderAll();};
+    wrap.appendChild(tab);
+  });
+}
+function dayIsComplete(week,day){
+  const list=exList(week,day);
+  if(!list.length) return false;
+  for(let i=0;i<list.length;i++){
+    const sets=wsCount(week,day,i);
+    for(let s=0;s<sets;s++){
+      const e=LOG[logKey(week,day,i,s)];
+      if(!e||!e.done) return false;
+    }
+  }
+  return true;
+}
+
+/* ============================================================
+   RENDER: session (exercise cards)
+   ============================================================ */
+function renderSession(){
+  const main=document.getElementById("main");
+  const list=exList(curWeek,curDay);
+  const b=blockForWeek(curWeek);
+  const blockName=DATA.blocks[b].name;
+
+  // count completed sets
+  let totalSets=0,doneSets=0;
+  list.forEach((ex,i)=>{
+    const sets=wsCount(curWeek,curDay,i);
+    for(let s=0;s<sets;s++){ totalSets++; const e=LOG[logKey(curWeek,curDay,i,s)]; if(e&&e.done) doneSets++; }
+  });
+
+  const badgeClass = b==="1" ? "badge-found":"badge-growth";
+  let html="";
+  html+='<div class="session-head"><div>'+
+        '<h1>'+esc(DAY_LABELS[curDay])+' Day</h1>'+
+        '<div class="sub"><span class="block-badge '+badgeClass+'">'+esc(blockName)+'</span>'+
+        (isDeload(curWeek)?' <span class="block-badge badge-deload">Deload</span>':'')+
+        '</div></div>'+
+        '<div class="session-progress"><b>'+doneSets+'</b>/'+totalSets+'<br>Sätze</div></div>';
+
+  if(isDeload(curWeek)){
+    html+='<div class="deload-note"><span>🌙</span><div><b>Deload / Intro-Woche.</b> Meist nur 1 Arbeitssatz pro Übung, niedrige RPE (~6-7, also 3-4 Wdh. im Tank). Technik sauber einschleifen – das niedrige Volumen ist beabsichtigt.</div></div>';
+  }
+
+  list.forEach((ex,i)=>{ html+=exerciseCard(ex,i); });
+
+  html+='<div class="rest-days">5 Trainingstage · 2 Ruhetage (Rest Days) pro Woche</div>';
+  main.innerHTML=html;
+
+  // wire interactions
+  list.forEach((ex,i)=>wireCard(ex,i));
+}
+
+function ytId(u){const m=String(u||"").match(/youtu\.be\/([\w-]{11})|[?&]v=([\w-]{11})|embed\/([\w-]{11})/);return m?(m[1]||m[2]||m[3]):"";}
+function ytThumb(u){const id=ytId(u);return id?("https://i.ytimg.com/vi/"+id+"/hqdefault.jpg"):"";}
+function exerciseCard(ex,i){
+  const sets=wsCount(curWeek,curDay,i);
+  const {erpe,lrpe}=rpeFor(curWeek,curDay,i);
+  const complete=(()=>{for(let s=0;s<sets;s++){const e=LOG[logKey(curWeek,curDay,i,s)];if(!e||!e.done)return false;}return true;})();
+  const lt=lastTime(curWeek,curDay,i);
+
+  let tags='';
+  if(ex.reps) tags+='<span class="tag">🎯 <b>'+esc(ex.reps)+'</b> Wdh.</span>';
+  tags+='<span class="tag">📦 <b>'+sets+'</b> '+(sets===1?'Satz':'Sätze')+'</span>';
+  if(ex.rest) tags+='<span class="tag">⏱ <b>'+esc(ex.rest)+'</b></span>';
+  if(ex.warmup_sets) tags+='<span class="tag">🔥 <b>'+esc(ex.warmup_sets)+'</b> Warm-up</span>';
+  if(erpe&&erpe!=="N/A") tags+='<span class="tag rpe">RPE Early <b>'+esc(erpe)+'</b></span>';
+  if(lrpe&&lrpe!=="N/A") tags+='<span class="tag rpe">RPE Last <b>'+esc(lrpe)+'</b></span>';
+
+  // sets rows
+  let rows='';
+  for(let s=0;s<sets;s++){
+    const e=LOG[logKey(curWeek,curDay,i,s)]||{w:"",r:"",done:false};
+    const isLast=(s===sets-1);
+    rows+='<div class="set-row'+(e.done?' done':'')+'" data-ex="'+i+'" data-set="'+s+'">'+
+      '<div class="set-tag">'+(s+1)+'<small>'+(isLast?'Last':'Early')+'</small></div>'+
+      '<input class="set-input w-in" type="number" inputmode="decimal" placeholder="–" value="'+esc(dispWeight(e.w))+'" aria-label="Gewicht">'+
+      '<input class="set-input r-in" type="number" inputmode="numeric" placeholder="–" value="'+esc(e.r)+'" aria-label="Wiederholungen">'+
+      '<button class="set-check'+(e.done?' done':'')+'" aria-label="Satz erledigt">'+(e.done?'✓':'')+'</button>'+
+    '</div>';
+  }
+
+  // subs
+  let subsHtml='';
+  (ex.subs||[]).forEach((sub,si)=>{
+    if(!sub||!sub.name) return;
+    subsHtml+='<div class="sub-row">'+
+      '<span class="salt">Alt '+(si+1)+'</span>'+
+      '<span class="sname">'+esc(sub.name)+'</span>'+
+      (sub.video?'<button class="svid" data-vid="'+esc(sub.video)+'">▶ Video</button>':'')+
+    '</div>';
+  });
+
+  const thumb=ex.video?('<button class="ex-thumb" data-vid="'+esc(ex.video)+'" aria-label="Demo-Video abspielen"><img loading="lazy" src="'+ytThumb(ex.video)+'" alt="" onerror="this.remove()"><span class="tp">▶</span></button>'):'';
+  return '<div class="ex-card'+(complete?' done-card':'')+'" id="card-'+i+'">'+
+    thumb+
+    '<div class="ex-top">'+
+      '<div class="ex-num">'+(complete?'✓':(i+1))+'</div>'+
+      '<div class="ex-titlewrap"><div class="ex-name">'+esc(ex.name)+'</div>'+
+      '<div class="ex-tags">'+tags+'</div></div>'+
+    '</div>'+
+    '<div class="ex-actions">'+
+      (ex.video?'<button class="btn video flex" data-vid="'+esc(ex.video)+'">▶ Video</button>':'')+
+      '<button class="btn ghost flex" data-toggle="tech-'+i+'">📋 Technik &amp; Alternativen</button>'+
+    '</div>'+
+    '<div class="collapse"><div class="collapse-body" id="tech-'+i+'">'+
+      '<div class="tech"><span class="label">Technik-Cue</span>'+esc(ex.technique||'–')+'</div>'+
+      (subsHtml?'<div class="subs"><span class="label">Substitutions-Alternativen</span>'+subsHtml+'</div>':'')+
+    '</div></div>'+
+    '<div class="sets"><span class="label">Sätze loggen</span>'+
+      (lt?'<div class="lastdata">🕘 Letztes Mal (W'+lt.week+'): '+lt.sets.map(x=>'<b>'+(dispWeight(x.w)||'–')+(unit)+'×'+(x.r||'–')+'</b>').join(' · ')+'</div>':'')+
+      '<div class="set-grid-head"><span>Satz</span><span>Gewicht ('+unit+')</span><span>Wdh.</span><span></span></div>'+
+      rows+
+    '</div>'+
+    '<div class="ex-footer"><button class="rest-timer-btn" data-rest="'+esc(ex.rest||'')+'" data-name="'+esc(ex.name)+'">⏱ Pausen-Timer starten ('+esc(ex.rest||'90s')+')</button></div>'+
+  '</div>';
+}
+
+function wireCard(ex,i){
+  const card=document.getElementById("card-"+i);
+  if(!card) return;
+  // video buttons
+  card.querySelectorAll("[data-vid]").forEach(btn=>{
+    btn.onclick=()=>{const u=btn.getAttribute("data-vid");if(u)window.open(u,"_blank","noopener");};
+  });
+  // technique toggle
+  card.querySelectorAll("[data-toggle]").forEach(btn=>{
+    btn.onclick=()=>{const el=document.getElementById(btn.getAttribute("data-toggle"));el.classList.toggle("open");};
+  });
+  // set inputs + checks
+  card.querySelectorAll(".set-row").forEach(row=>{
+    const exIdx=+row.getAttribute("data-ex");
+    const setIdx=+row.getAttribute("data-set");
+    const wIn=row.querySelector(".w-in");
+    const rIn=row.querySelector(".r-in");
+    const chk=row.querySelector(".set-check");
+    const k=logKey(curWeek,curDay,exIdx,setIdx);
+    function ensure(){if(!LOG[k])LOG[k]={w:"",r:"",done:false};return LOG[k];}
+    wIn.onchange=()=>{const e=ensure();e.w=toStoreWeight(wIn.value);saveLog(LOG);refreshHeaderState();};
+    rIn.onchange=()=>{const e=ensure();e.r=(rIn.value||"").trim();saveLog(LOG);refreshHeaderState();};
+    chk.onclick=()=>{
+      const e=ensure();
+      e.done=!e.done;
+      // commit any typed values too
+      e.w=toStoreWeight(wIn.value); e.r=(rIn.value||"").trim();
+      saveLog(LOG);
+      chk.classList.toggle("done",e.done);
+      chk.textContent=e.done?'✓':'';
+      row.classList.toggle("done",e.done);
+      // auto-start rest timer when a set is completed
+      if(e.done){ startTimer(restSeconds(ex.rest), ex.name); }
+      refreshCardDone(i);
+      refreshHeaderState();
+    };
+  });
+  // rest timer button
+  const rt=card.querySelector(".rest-timer-btn");
+  if(rt) rt.onclick=()=>startTimer(restSeconds(rt.getAttribute("data-rest")), rt.getAttribute("data-name"));
+}
+
+function refreshCardDone(i){
+  const list=exList(curWeek,curDay);
+  const sets=wsCount(curWeek,curDay,i);
+  let complete=true;
+  for(let s=0;s<sets;s++){const e=LOG[logKey(curWeek,curDay,i,s)];if(!e||!e.done){complete=false;break;}}
+  const card=document.getElementById("card-"+i);
+  if(card){card.classList.toggle("done-card",complete);
+    const num=card.querySelector(".ex-num"); if(num) num.textContent=complete?'✓':(i+1);
+  }
+}
+function refreshHeaderState(){
+  // update session progress count + day tab dots without full rerender
+  const list=exList(curWeek,curDay);
+  let total=0,done=0;
+  list.forEach((ex,i)=>{const sets=wsCount(curWeek,curDay,i);for(let s=0;s<sets;s++){total++;const e=LOG[logKey(curWeek,curDay,i,s)];if(e&&e.done)done++;}});
+  const sp=document.querySelector(".session-progress");
+  if(sp) sp.innerHTML='<b>'+done+'</b>/'+total+'<br>Sätze';
+  buildDayTabs();
+}
+
+/* ============================================================
+   REST TIMER
+   ============================================================ */
+let timer={total:0,left:0,running:false,iv:null,name:""};
+const ARC_LEN=2*Math.PI*27; // ~169.6
+function fmt(s){const m=Math.floor(s/60);const ss=s%60;return m+":"+(ss<10?"0":"")+ss;}
+function renderTimer(){
+  document.getElementById("timerNum").textContent=fmt(timer.left);
+  const frac=timer.total>0?timer.left/timer.total:0;
+  document.getElementById("timerArc").style.strokeDashoffset=(ARC_LEN*(1-frac)).toFixed(1);
+  document.getElementById("timerToggle").textContent=timer.running?'⏸':'▶';
+}
+function startTimer(sec,name){
+  timer.total=sec;timer.left=sec;timer.name=name||"";timer.running=true;
+  document.getElementById("timerEx").textContent=timer.name||"Pause";
+  document.getElementById("timerBar").classList.add("show");
+  document.getElementById("timerBar").classList.remove("ring");
+  document.getElementById("timerArc").style.strokeDasharray=ARC_LEN.toFixed(1);
+  clearInterval(timer.iv);
+  timer.iv=setInterval(tick,1000);
+  renderTimer();
+}
+function tick(){
+  if(!timer.running)return;
+  timer.left--;
+  if(timer.left<=0){
+    timer.left=0;timer.running=false;clearInterval(timer.iv);
+    renderTimer();
+    document.getElementById("timerBar").classList.add("ring");
+    beep(); if(navigator.vibrate) navigator.vibrate([200,100,200]);
+    setTimeout(()=>document.getElementById("timerBar").classList.remove("ring"),4000);
+    return;
+  }
+  renderTimer();
+}
+function beep(){
+  try{
+    const ctx=new (window.AudioContext||window.webkitAudioContext)();
+    [0,0.25,0.5].forEach(t=>{
+      const o=ctx.createOscillator(),g=ctx.createGain();
+      o.connect(g);g.connect(ctx.destination);
+      o.frequency.value=880;o.type="sine";
+      g.gain.setValueAtTime(0.0001,ctx.currentTime+t);
+      g.gain.exponentialRampToValueAtTime(0.35,ctx.currentTime+t+0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001,ctx.currentTime+t+0.18);
+      o.start(ctx.currentTime+t);o.stop(ctx.currentTime+t+0.2);
+    });
+  }catch(e){}
+}
+document.getElementById("timerToggle").onclick=()=>{
+  if(timer.left<=0)return;
+  timer.running=!timer.running;
+  document.getElementById("timerBar").classList.remove("ring");
+  renderTimer();
+};
+document.getElementById("timerMinus").onclick=()=>{ /* +15s extend */
+  timer.left+=15; timer.total=Math.max(timer.total,timer.left); renderTimer();
+};
+document.getElementById("timerClose").onclick=()=>{
+  timer.running=false;clearInterval(timer.iv);
+  document.getElementById("timerBar").classList.remove("show","ring");
+};
+
+/* ============================================================
+   SHEETS (Ref / Progress / Settings)
+   ============================================================ */
+const overlay=document.getElementById("overlay");
+function openSheet(id){
+  closeSheets(true);
+  document.getElementById(id).classList.add("show");
+  overlay.classList.add("show");
+  document.body.style.overflow="hidden";
+}
+function closeSheets(keepOverlay){
+  ["sheetRef","sheetProgress","sheetSettings"].forEach(s=>document.getElementById(s).classList.remove("show"));
+  if(!keepOverlay){overlay.classList.remove("show");document.body.style.overflow="";}
+}
+overlay.onclick=()=>closeSheets(false);
+
+// --- Reference content ---
+function buildRef(){
+  const m=DATA.methodology;
+  let h="";
+  h+='<p>'+esc(m.block_structure)+'</p>';
+  h+='<h3>Allgemeines Warm-up</h3>';
+  (m.general_warmup||[]).forEach(g=>{h+='<div class="ref-item"><div class="rt">'+esc(g.move)+'</div><div class="rd"><span class="rt2">'+esc(g.dose)+'</span></div></div>';});
+  h+='<h3>Aufwärm-Pyramiden</h3>';
+  (m.warmup_pyramids||[]).forEach(p=>{h+='<div class="ref-item"><div class="rt">'+esc(p.sets_listed)+'</div><div class="rd">'+esc(p.scheme)+'</div></div>';});
+  h+='<h3>RPE erklärt</h3><p>'+esc(m.rpe_explanation)+'</p>';
+  h+='<h3>Programm-Notizen</h3><ul class="note-list">';
+  (m.program_notes||[]).forEach(n=>{h+='<li>'+esc(n)+'</li>';});
+  h+='</ul>';
+  document.getElementById("refContent").innerHTML=h;
+}
+
+// --- Progress content ---
+function buildProgress(){
+  const c=document.getElementById("progressContent");
+  // weekly summary cards for current week + global completion + per-exercise volume sparklines (current day)
+  let totalLogged=0, totalWeeksTouched=new Set();
+  Object.keys(LOG).forEach(k=>{const e=LOG[k];if(e&&(e.done||e.w!==""||e.r!=="")){totalLogged++;totalWeeksTouched.add(k.split("|")[0]);}});
+
+  // completion across all 12 weeks
+  let allSets=0,allDone=0;
+  for(let w=1;w<=12;w++){DATA.dayOrder.forEach(d=>{const list=exList(w,d);list.forEach((ex,i)=>{const s=wsCount(w,d,i);for(let q=0;q<s;q++){allSets++;const e=LOG[logKey(w,d,i,q)];if(e&&e.done)allDone++;}});});}
+  const pct=allSets?Math.round(allDone/allSets*100):0;
+
+  let h='<div class="week-summary-grid">'+
+    '<div class="ws-card"><div class="wsv acc">'+allDone+'</div><div class="wsl">erledigte Sätze gesamt</div></div>'+
+    '<div class="ws-card"><div class="wsv grn">'+pct+'%</div><div class="wsl">Programm abgeschlossen</div></div>'+
+    '<div class="ws-card"><div class="wsv">'+totalWeeksTouched.size+'</div><div class="wsl">trainierte Wochen</div></div>'+
+    '<div class="ws-card"><div class="wsv">'+totalLogged+'</div><div class="wsl">geloggte Einträge</div></div>'+
+  '</div>';
+
+  // Volume sparklines per exercise of CURRENT day across all 12 weeks
+  h+='<h3>Volumen-Verlauf · '+esc(DAY_LABELS[curDay])+' Day</h3>';
+  h+='<p style="margin-top:-4px;font-size:12.5px;">Gesamtvolumen (Gewicht × Wdh., in kg) je Woche für die Übungen des aktuell gewählten Tages.</p>';
+
+  // Build set of exercise names appearing on this day across weeks (use block-stable names)
+  const namesSeen=[];
+  for(let w=1;w<=12;w++){exList(w,curDay).forEach(ex=>{if(!namesSeen.includes(ex.name))namesSeen.push(ex.name);});}
+
+  let any=false;
+  namesSeen.forEach(name=>{
+    const vols=[];
+    let maxV=0, hasData=false;
+    for(let w=1;w<=12;w++){
+      const list=exList(w,curDay);
+      const idx=list.findIndex(e=>e.name===name);
+      let v=0;
+      if(idx>=0){
+        const s=wsCount(w,curDay,idx);
+        for(let q=0;q<s;q++){
+          const e=LOG[logKey(w,curDay,idx,q)];
+          if(e){const wt=parseFloat(e.w);const rp=parseFloat(e.r);if(!isNaN(wt)&&!isNaN(rp)){v+=wt*rp;hasData=true;}}
+        }
+      }
+      vols.push(v); if(v>maxV)maxV=v;
+    }
+    if(!hasData) return;
+    any=true;
+    const best=Math.max(...vols);
+    let bars='';
+    vols.forEach((v,wi)=>{
+      const hpct=maxV>0?Math.max(3,Math.round(v/maxV*100)):0;
+      bars+='<div class="bar'+(v===0?' empty':'')+'" style="height:'+hpct+'%" title="W'+(wi+1)+': '+Math.round(v)+'kg"></div>';
+    });
+    h+='<div class="spark-row"><div class="sr-name">'+esc(name)+'<span>Best: '+Math.round(best)+' kg</span></div><div class="bars">'+bars+'</div></div>';
+  });
+  if(!any){h+='<div class="empty-state">Noch keine Trainingsdaten für '+esc(DAY_LABELS[curDay])+' Day.<br>Logge Gewicht + Wdh., um den Verlauf zu sehen.</div>';}
+
+  c.innerHTML=h;
+}
+
+// --- Settings content ---
+function buildSettings(){
+  const c=document.getElementById("settingsContent");
+  c.innerHTML=
+    '<div class="settings-row"><div><div class="sl">Einheit</div><div class="sd">Anzeige &amp; Eingabe (intern als kg gespeichert)</div></div>'+
+      '<div class="unit-pill"><button id="uKg" class="'+(unit==="kg"?"active":"")+'">kg</button><button id="uLb" class="'+(unit==="lbs"?"active":"")+'">lbs</button></div>'+
+    '</div>'+
+    '<div class="settings-row" style="border:none;display:block;"><div class="sl">Daten</div><div class="sd">Sichern oder zurücksetzen</div>'+
+      '<button class="export-btn" id="btnExport">⬇️ Trainingsdaten exportieren (JSON)</button>'+
+      '<button class="danger-btn" id="btnReset">🗑 Alle Daten zurücksetzen</button>'+
+    '</div>'+
+    '<p style="text-align:center;color:var(--txt-3);font-size:11px;margin-top:18px;">12-Wochen-Trainingsplan · 100% offline · Daten lokal im Browser</p>';
+
+  document.getElementById("uKg").onclick=()=>setUnit("kg");
+  document.getElementById("uLb").onclick=()=>setUnit("lbs");
+  document.getElementById("btnExport").onclick=exportData;
+  document.getElementById("btnReset").onclick=resetData;
+}
+function setUnit(u){unit=u;PREFS.unit=u;savePrefs(PREFS);buildSettings();renderSession();toast("Einheit: "+u);}
+function exportData(){
+  const payload={exported:new Date().toISOString(),unit:unit,log:LOG};
+  const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);
+  a.download="trainingsdaten_"+new Date().toISOString().slice(0,10)+".json";
+  document.body.appendChild(a);a.click();a.remove();
+  toast("Export gestartet");
+}
+function resetData(){
+  if(confirm("Wirklich ALLE geloggten Trainingsdaten löschen? Das kann nicht rückgängig gemacht werden.")){
+    LOG={};saveLog(LOG);renderAll();buildSettings();toast("Alle Daten gelöscht");
+  }
+}
+
+document.getElementById("btnRef").onclick=()=>{buildRef();openSheet("sheetRef");};
+document.getElementById("btnProgress").onclick=()=>{buildProgress();openSheet("sheetProgress");};
+document.getElementById("btnSettings").onclick=()=>{buildSettings();openSheet("sheetSettings");};
+
+/* ============================================================
+   NAV WIRING
+   ============================================================ */
+document.getElementById("weekSelect").onchange=e=>{curWeek=+e.target.value;persist();renderAll();};
+document.getElementById("weekPrev").onclick=()=>{if(curWeek>1){curWeek--;persist();renderAll();}};
+document.getElementById("weekNext").onclick=()=>{if(curWeek<12){curWeek++;persist();renderAll();}};
+
+function persist(){PREFS.week=curWeek;PREFS.day=curDay;savePrefs(PREFS);}
+function toast(msg){const t=document.getElementById("toast");t.textContent=msg;t.classList.add("show");clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove("show"),1800);}
+
+function renderAll(){
+  // ensure curDay valid
+  if(!DATA.dayOrder.includes(curDay)) curDay="Upper";
+  document.getElementById("weekSelect").value=curWeek;
+  buildDayTabs();
+  renderSession();
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+/* ============================================================
+   INIT
+   ============================================================ */
+buildWeekSelect();
+renderAll();
+</script>
+</body>
+</html>
